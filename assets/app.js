@@ -160,5 +160,65 @@
   });
 
   // Keep demo controls usable when users return to the tab.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateClock(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateClock(); });  // Hero artwork: subtle pointer parallax + reactive glow (progressive enhancement).
+  const heroArt = $('.hero-art');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  if (heroArt && !reduceMotion.matches && finePointer.matches) {
+    let rafId = 0;
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+
+    function applyHeroVars() {
+      rafId = 0;
+      heroArt.style.setProperty('--mx', currentX.toFixed(4));
+      heroArt.style.setProperty('--my', currentY.toFixed(4));
+      heroArt.style.setProperty('--hero-glow-x', `${(50 + currentX * 28).toFixed(2)}%`);
+      heroArt.style.setProperty('--hero-glow-y', `${(50 + currentY * 28).toFixed(2)}%`);
+    }
+
+    function animateHeroVars() {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      applyHeroVars();
+      if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+        rafId = requestAnimationFrame(animateHeroVars);
+      }
+    }
+
+    function queueHeroVars() {
+      if (!rafId) rafId = requestAnimationFrame(animateHeroVars);
+    }
+
+    heroArt.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      const rect = heroArt.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      targetX = Math.max(-1, Math.min(1, nx));
+      targetY = Math.max(-1, Math.min(1, ny));
+      queueHeroVars();
+    });
+
+    heroArt.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      queueHeroVars();
+    });
+
+    const heroCore = $('.hero-core', heroArt);
+    if (heroCore) {
+      heroCore.addEventListener('click', () => {
+        heroCore.classList.remove('is-pulsing');
+        void heroCore.offsetWidth;
+        heroCore.classList.add('is-pulsing');
+      });
+      heroCore.addEventListener('animationend', event => {
+        if (event.animationName === 'corePulse') {
+          heroCore.classList.remove('is-pulsing');
+        }
+      });
+    }
+  }
 })();
