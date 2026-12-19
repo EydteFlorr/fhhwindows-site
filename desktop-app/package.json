@@ -1,6 +1,6 @@
 {
   "name": "fhh-os-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "FHH OS Desktop \u2014 a unified desktop workspace by FHHWindows",
   "main": "src/main.js",
   "author": "FHHWindows",
