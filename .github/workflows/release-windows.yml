@@ -1,0 +1,70 @@
+name: Build and publish FHH OS Desktop for Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: desktop-app
+        run: npm install
+
+      - name: Build installer and portable app
+        working-directory: desktop-app
+        run: npm run dist:win
+
+      - name: Prepare stable release asset names
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path publish | Out-Null
+          Write-Host "=== EXE files in desktop-app/release ==="
+          Get-ChildItem desktop-app/release -Filter *.exe | ForEach-Object { Write-Host $_.Name }
+
+          $installer = Get-ChildItem desktop-app/release -Filter *.exe |
+            Where-Object { $_.Name -notmatch 'Portable' } |
+            Select-Object -First 1
+
+          $portable = Get-ChildItem desktop-app/release -Filter *.exe |
+            Where-Object { $_.Name -match 'Portable' } |
+            Select-Object -First 1
+
+          if (-not $installer) { throw "Windows installer EXE was not produced." }
+          if (-not $portable) { throw "Portable EXE was not produced." }
+
+          Copy-Item $installer.FullName publish/FHH-OS-Desktop-Setup.exe
+          Copy-Item $portable.FullName publish/FHH-OS-Desktop-Portable.exe
+
+          Write-Host "Copied: $($installer.Name) -> FHH-OS-Desktop-Setup.exe"
+          Write-Host "Copied: $($portable.Name) -> FHH-OS-Desktop-Portable.exe"
+
+      - name: Publish GitHub Release with downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            publish/FHH-OS-Desktop-Setup.exe
+            publish/FHH-OS-Desktop-Portable.exe
