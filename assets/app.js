@@ -220,5 +220,24 @@
         }
       });
     }
+  }  // Scroll reveal for major sections (progressive enhancement).
+  const revealTargets = $$('.section-heading, .product-card, .download-feature, .download-mini, .lab-layout, .company-right, .update-card, .contact-right');
+  if (revealTargets.length && 'IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    revealTargets.forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(18px)';
+      el.style.transition = 'opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)';
+    });
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          revealObserver.unobserve(el);
+        }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    revealTargets.forEach(el => revealObserver.observe(el));
   }
 })();
