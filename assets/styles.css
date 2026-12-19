@@ -1287,3 +1287,19 @@ h1,h2,h3,p {
   animation-iteration-count:1!important;
   transition-duration:.01ms!important}
 }
+
+/* Downloads / release center */
+.downloads-section{padding-top:110px;padding-bottom:115px}
+.download-feature{display:grid;grid-template-columns:.85fr 1.15fr;min-height:330px;border:1px solid var(--line);background:linear-gradient(120deg,#111c29,#0e151f);margin-top:45px}
+.download-art{position:relative;display:grid;place-items:center;min-height:300px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#243b43 0,transparent 65%)}
+.download-orbit{position:absolute;width:230px;height:230px;border:1px solid #b9e46a40;border-radius:50%;box-shadow:0 0 0 35px #b9e46a09,0 0 0 70px #b9e46a06}
+.download-mark{width:112px;height:112px;display:grid;place-items:center;border:1px solid #b9e46a80;border-radius:28px;background:#17252b;color:var(--accent);font:800 66px var(--display);letter-spacing:-.1em;box-shadow:0 20px 70px #0008;z-index:1}
+.download-mark span{color:#edf2f6;font-size:42px;margin-left:-12px}
+.download-art-caption{position:absolute;bottom:24px;font:10px var(--mono);letter-spacing:.16em;color:#91a3ac}
+.download-copy{padding:48px 52px;align-self:center}
+.download-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;font:10px var(--mono);letter-spacing:.1em;color:#8f9eaa}
+.download-copy h3{font:700 34px var(--display);letter-spacing:-.05em;margin:25px 0 12px}
+.download-copy>p{max-width:560px;color:#aab5c0;line-height:1.8}
+.download-platforms{display:flex;flex-wrap:wrap;gap:10px;font:9px var(--mono);letter-spacing:.08em;color:#84939f;margin:24px 0}
+.download-actions{display:flex;align-items:center;gap:25px;margin-top:28px}.download-disabled{opacity:.75;cursor:not-allowed;pointer-events:none}.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.download-mini{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:22px;border:1px solid var(--line);background:#101823;position:relative;min-height:130px}.download-mini-icon{width:40px;height:40px;display:grid;place-items:center;background:#1b2933;color:var(--accent);border-radius:9px;font-size:22px}.download-mini span{font:9px var(--mono);letter-spacing:.1em;color:#84939f}.download-mini h3{font:600 16px var(--display);margin:5px 0}.download-mini p{font-size:11px;color:#8e9ca8;margin:0}.download-mini>b{grid-column:2;font:10px var(--mono);color:var(--accent);margin-top:8px}.download-footnote{font-size:11px;color:#74828e;margin-top:20px}
+@media(max-width:760px){.download-feature{grid-template-columns:1fr}.download-art{min-height:220px}.download-copy{padding:30px 24px}.download-copy h3{font-size:28px}.download-grid{grid-template-columns:1fr}.downloads-section{padding-top:75px;padding-bottom:80px}}

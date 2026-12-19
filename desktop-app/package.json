@@ -1,0 +1,47 @@
+{
+  "name": "fhh-os-desktop",
+  "version": "1.0.0",
+  "description": "FHH OS Desktop \u2014 a unified desktop workspace by FHHWindows",
+  "main": "src/main.js",
+  "author": "FHHWindows",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:installer": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^34.3.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.fhhwindows.osdesktop",
+    "productName": "FHH OS Desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "FHH-OS-Desktop-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FHH OS Desktop"
+    },
+    "portable": {
+      "artifactName": "FHH-OS-Desktop-${version}-Portable.${ext}"
+    }
+  }
+}

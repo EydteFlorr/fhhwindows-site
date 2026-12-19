@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+<title>FHH OS Desktop</title><link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<div class="desktop" id="desktop">
+  <div class="desktop-top"><div class="top-brand"><span class="brand-icon">F</span><b>FHH<span>Windows</span></b></div><div class="top-center">FHH OS <i>·</i> DESKTOP ENVIRONMENT</div><div class="top-right"><span class="system-dot"></span><span id="topDate">SYSTEM READY</span></div></div>
+  <main class="workspace">
+    <div class="welcome"><div class="welcome-kicker">YOUR SPACE. YOUR FLOW.</div><h1>Good to see you<span>.</span></h1><p>A calmer workspace for the things you do every day.</p></div>
+    <div class="desktop-icons">
+      <button class="desktop-icon" data-app="files"><span class="app-icon icon-files">▧</span><b>File Manager</b></button>
+      <button class="desktop-icon" data-app="notes"><span class="app-icon icon-notes">▤</span><b>FHH Notes</b></button>
+      <button class="desktop-icon" data-app="calc"><span class="app-icon icon-calc">＋</span><b>FHH Calc</b></button>
+      <button class="desktop-icon" data-app="terminal"><span class="app-icon icon-terminal">⌘</span><b>Terminal</b></button>
+      <button class="desktop-icon" data-app="settings"><span class="app-icon icon-settings">⚙</span><b>Settings</b></button>
+      <button class="desktop-icon" data-app="about"><span class="app-icon icon-about">F</span><b>About FHH OS</b></button>
+    </div>
+    <div class="widget-row"><section class="widget focus-widget"><span class="widget-label">FHH / DAILY FOCUS</span><strong>Make space<br>for better work.</strong><small>Your tools, together in one desktop.</small></section><section class="widget system-widget"><span class="widget-label">SYSTEM OVERVIEW</span><div class="system-line"><span>Desktop</span><b>Ready</b></div><div class="system-line"><span>Workspace</span><b>Local</b></div><div class="system-line"><span>Build</span><b id="buildVersion">1.0.0</b></div></section></div>
+  </main>
+  <div class="window-layer" id="windowLayer"></div>
+  <div class="start-menu" id="startMenu"><div class="start-heading"><div class="brand-icon">F</div><div><b>FHH OS</b><small>Desktop workspace</small></div></div><div class="start-search">⌕ <span>Find an app</span></div><div class="start-label">PINNED</div><div class="start-apps"><button data-app="files">▧ <span>File Manager</span></button><button data-app="notes">▤ <span>FHH Notes</span></button><button data-app="calc">＋ <span>FHH Calc</span></button><button data-app="terminal">⌘ <span>Terminal</span></button><button data-app="settings">⚙ <span>Settings</span></button><button data-app="about">F <span>About</span></button></div><div class="start-footer"><span>FHHWindows</span><span>LOCAL SESSION</span></div></div>
+  <footer class="taskbar"><button class="start-button" id="startButton"><span>F</span></button><div class="taskbar-apps" id="taskbarApps"></div><div class="taskbar-spacer"></div><div class="tray"><span>◖</span><span>⌁</span><div><b id="clock">09:41</b><small id="date">19/12/2026</small></div></div></footer>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script src="desktop.js"></script>
+</body></html>

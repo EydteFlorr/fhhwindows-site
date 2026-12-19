@@ -1,87 +1,52 @@
-# FHHWindows
+# FHHWindows — Software, systems, and ideas
 
-**Software, systems, and ideas.**
-
-FHHWindows is an independent software and systems studio exploring practical tools, thoughtful interfaces, and new ways to interact with computing.
-
-This repository contains the source code for the FHHWindows website and its interactive browser-based lab.
-
-## Overview
-
-The website introduces the studio, presents its current areas of work, and provides a place to explore selected experiments. It is designed as a lightweight, responsive static site.
-
-### What you'll find
-
-- **Company website** — information about FHHWindows, its work, and updates.
-- **Bilingual interface** — English and Simplified Chinese language options.
-- **FHH Lab** — interactive browser demonstrations:
-  - **FHH Desktop** — a desktop-environment concept presented in the browser.
-  - **FHH Notes** — a lightweight writing space that keeps drafts in the visitor's browser.
-  - **FHH Calc** — an everyday calculator.
-  - **FHH Terminal** — a simulated command-line environment with a limited set of supported commands.
+The FHHWindows public website and the FHH OS Desktop application project.
 
 ## Project structure
 
 ```text
-.
-├── index.html
-├── README.md
-└── assets/
-    ├── app.js
-    └── styles.css
+FHHWindows_Website/
+├── index.html                 # Public website (GitHub Pages)
+├── assets/
+│   ├── styles.css
+│   └── app.js
+└── desktop-app/               # Windows desktop application source
+    ├── package.json
+    ├── README.md
+    └── src/
+        ├── index.html
+        ├── desktop.css
+        ├── desktop.js
+        ├── main.js
+        └── preload.js
 ```
 
-## Run locally
+## Website
 
-The site is built with static front-end files and does not require a build step, package manager, database, or application server.
+This is a static HTML, CSS and JavaScript site. Open `index.html` locally to preview it, or publish the repository through GitHub Pages. No Python, Flask, database, or build step is required for the website.
 
-You can open `index.html` directly in a modern browser. For local development, you can also start a simple HTTP server from the project directory:
+The Downloads section currently marks FHH OS Desktop and the standalone apps as Coming Soon. Do not add download links until Windows builds have been tested and uploaded to GitHub Releases.
 
-```bash
-python -m http.server 8000
-```
+## FHH OS Desktop
 
-Then visit `http://localhost:8000`.
+The `desktop-app/` directory contains an Electron desktop application project. It includes a desktop workspace, Start menu, taskbar, movable app windows, Notes, Calc, a safe simulated Terminal, a workspace-style File Manager, Settings, and About.
 
-## Technology
+To build on Windows 10/11:
 
-- HTML
-- CSS
-- Vanilla JavaScript
-- Browser storage for local note drafts
+1. Install Node.js LTS: https://nodejs.org/
+2. Open PowerShell in `desktop-app/`.
+3. Run `npm install`.
+4. Run `npm start` to test the app.
+5. Run `npm run dist:win` to create the Windows installer and portable executable.
+6. Find the files in `desktop-app/release/`.
 
-The site has no required third-party runtime dependencies. Web fonts are loaded from Google Fonts when available, with system-font fallbacks.
+See `desktop-app/README.md` for details, limitations and publishing steps.
 
-## Development
+## Important product scope
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | Page content, layout, and language text |
-| `assets/styles.css` | Visual design, responsive layout, and component styling |
-| `assets/app.js` | Language switching and interactive lab demonstrations |
+FHH OS Desktop is an application that runs on top of Windows. It is not a replacement for Windows, a bootable OS image, or a virtual machine. The current File Manager is a safe workspace overview and does not browse personal Windows files. The Terminal is simulated and does not execute shell commands.
 
-When making changes, test the page at desktop and mobile widths and verify that the navigation and each lab demonstration behave as expected.
 
-## Deployment
+## Public software downloads
 
-This is a static website and can be hosted by any provider that serves HTML, CSS, and JavaScript files.
-
-For GitHub Pages, publish the repository from the desired branch and select the repository root as the publishing source. The resulting site URL is shown in the repository's **Settings → Pages** section.
-
-## Project notes
-
-The lab contains experimental browser demonstrations rather than installable desktop software:
-
-- FHH Desktop is an interface concept running inside the browser; it is not a bootable operating system.
-- FHH Terminal provides a limited simulated command set and does not execute operating-system commands.
-- FHH Notes stores drafts locally in the current browser. Notes are not automatically synchronized between devices or visitors.
-
-These boundaries are intentional parts of the current preview.
-
-## Contact
-
-For feedback, collaboration, or general inquiries, use the contact details published on the [FHHWindows website](https://eydteflorr.github.io/fhhwindows-site/).
-
----
-
-© FHHWindows
+FHH OS Desktop Windows builds are published through GitHub Releases. See [PUBLISHING-TO-GITHUB.md](PUBLISHING-TO-GITHUB.md) for the release workflow. The website Downloads section links directly to the latest installer and portable executable.
