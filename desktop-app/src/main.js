@@ -1,7 +1,6 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
 
-// 让 webview 里的新窗口在当前浏览区域打开，避免弹出一堆独立窗口
 app.on('web-contents-created', (_, contents) => {
   if (contents.getType() === 'webview') {
     contents.setWindowOpenHandler(({ url }) => {
@@ -26,7 +25,6 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      // webview 需要关闭 sandbox；否则内置浏览器可能空白
       sandbox: false,
       webviewTag: true
     }

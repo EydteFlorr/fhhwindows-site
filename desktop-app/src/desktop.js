@@ -6,7 +6,7 @@
 
   const layer = $('#windowLayer');
   const menu = $('#startMenu');
-  const taskbarApps = $('#taskbarApps');
+  const dockInner = $('#dockInner');
   const openWindows = new Map();
   const appKeyHandlers = new Map();
   const minimizedByShowDesktop = new Set();
@@ -18,13 +18,14 @@
   let toastTimer = null;
   let contextMenu = null;
   let metaDown = false;
+  let dockMagnifyEnabled = true;
 
   let calcValue = '0';
   let calcStored = null;
   let calcOp = null;
   let calcFresh = false;
 
-  const CHANGELOG_KEY = 'fhh-os-changelog-1.0.0';
+  const CHANGELOG_KEY = 'fhh-os-changelog-1.0.2';
   const WALLPAPER_KEY = 'fhh-os-wallpaper';
   const WALLPAPER_PRESETS = {
     default: '',
@@ -86,13 +87,9 @@
   function applyWallpaper(value) {
     const desktop = $('#desktop');
     if (!desktop) return;
-    if (!value) {
-      desktop.style.background = '';
-    } else if (value.startsWith('url(')) {
-      desktop.style.background = `${value} center/cover no-repeat`;
-    } else {
-      desktop.style.background = value;
-    }
+    if (!value) desktop.style.background = '';
+    else if (value.startsWith('url(')) desktop.style.background = `${value} center/cover no-repeat`;
+    else desktop.style.background = value;
   }
 
   function appContent(id) {
@@ -115,7 +112,7 @@
     if (id === 'terminal') {
       return `<h2>Command workspace</h2>
         <p>This is a safe built-in command simulator. It does not execute Windows commands or access system files.</p>
-        <div class="terminal-box" id="terminalOutput"><div>FHH Terminal 1.0.0</div><div>Type <b>help</b> to see available commands.</div></div>
+        <div class="terminal-box" id="terminalOutput"><div>FHH Terminal 1.0.2</div><div>Type <b>help</b> to see available commands.</div></div>
         <form class="terminal-form" id="terminalForm"><input class="field" id="terminalInput" autocomplete="off" placeholder="Enter a command..."><button class="small-button">Run</button></form>`;
     }
     if (id === 'browser') {
@@ -150,24 +147,26 @@
       return `<div class="changelog-head">
           <div class="changelog-badge">✦</div>
           <div>
-            <h2>FHH OS Desktop 1.0.0 更新日志</h2>
-            <p>本次更新加入快捷操作、右键菜单、内置浏览器与桌面背景设置。</p>
+            <h2>FHH OS Desktop 1.0.2 更新日志</h2>
+            <p>本次更新重点：macOS 风格 Dock、菜单栏、Launchpad、窗口交通灯与更完整的桌面体验。</p>
           </div>
         </div>
         <ul class="changelog-list">
-          <li><b>开始菜单快捷键</b><span>按 Ctrl + Esc 或 Win 键弹出/关闭开始菜单</span></li>
-          <li><b>右键菜单</b><span>桌面空白、图标、任务栏、窗口标题栏、托盘分别右键</span></li>
-          <li><b>快速设置</b><span>托盘时钟点击打开快速设置</span></li>
-          <li><b>开始菜单搜索</b><span>开始菜单搜索应用并回车打开</span></li>
-          <li><b>锁屏</b><span>锁屏按钮/Ctrl + L 锁定与解锁</span></li>
-          <li><b>窗口管理</b><span>窗口最大化/还原/双击标题栏/任务栏点击切换</span></li>
-          <li><b>计算器</b><span>计算器键盘输入</span></li>
-          <li><b>终端</b><span>终端 help、open notes、theme light、history、exit</span></li>
-          <li><b>Browser</b><span>新增内置浏览器，可输入网址或搜索并前进/后退/刷新</span></li>
+          <li><b>Dock 动画</b><span>macOS 风格 Dock：悬停放大、邻近图标联动缩放、上浮、运行指示点与点击弹跳</span></li>
+          <li><b>顶部菜单栏</b><span>文件 / 编辑 / 视图 / 窗口 / 帮助 菜单，右侧快速设置与时钟</span></li>
+          <li><b>窗口</b><span>红黄绿交通灯控制，最大化/还原、双击标题栏、最小化、层叠窗口</span></li>
+          <li><b>Launchpad</b><span>全屏启动台，搜索应用并回车打开</span></li>
           <li><b>壁纸</b><span>设置中可选择预设桌面背景或上传本地图片</span></li>
+          <li><b>Browser</b><span>内置浏览器，支持网址/搜索、前进、后退、刷新、主页</span></li>
+          <li><b>快捷键</b><span>Ctrl + Esc / Win 键打开启动台；Ctrl + Alt + T/N/C/F/B 快速打开应用；Ctrl + L 锁屏</span></li>
+          <li><b>右键菜单</b><span>桌面空白、图标、Dock、窗口标题栏、菜单栏右侧均可右键</span></li>
+          <li><b>快速设置</b><span>点击菜单栏时钟或右上角图标打开快速设置、窗口列表与通知</span></li>
+          <li><b>锁屏</b><span>锁屏按钮 / Ctrl + L 锁定，Enter 或点击解锁</span></li>
+          <li><b>计算器</b><span>支持键盘输入数字、运算符、Enter、Backspace、Escape</span></li>
+          <li><b>终端</b><span>help、open notes、theme light、history、exit 等命令</span></li>
         </ul>
         <div class="changelog-foot">
-          <span class="muted">Version 1.0.0 · FHHWindows</span>
+          <span class="muted">Version 1.0.2 · FHHWindows</span>
           <button class="small-button" id="markChangelogRead" type="button">知道了</button>
         </div>`;
     }
@@ -190,19 +189,19 @@
             <button class="small-button" id="wallpaperReset" type="button">Reset</button>
           </div>
         </div>
-        <div class="settings-row"><div><b>更新日志</b><small>查看 FHH OS Desktop 1.0.0 新增功能与快捷键。</small></div><button class="small-button" id="settingsChangelog" type="button">查看更新日志</button></div>
+        <div class="settings-row"><div><b>更新日志</b><small>查看 FHH OS Desktop 1.0.2 新增功能与快捷键。</small></div><button class="small-button" id="settingsChangelog" type="button">查看更新日志</button></div>
         <div class="settings-row"><div><b>Session</b><small>Lock the desktop or reset local demo data.</small></div><div class="settings-actions"><button class="small-button" id="settingsLock" type="button">Lock now</button><button class="small-button" id="resetData" type="button">Reset data</button></div></div>
-        <div class="settings-row"><div><b>Desktop information</b><small>FHH OS Desktop · Version 1.0.0</small></div><span>● Ready</span></div>
+        <div class="settings-row"><div><b>Desktop information</b><small>FHH OS Desktop · Version 1.0.2</small></div><span>● Ready</span></div>
         <div class="settings-row"><div><b>Data storage</b><small>Notes and preferences are stored locally in this app.</small></div><span>Local</span></div>`;
     }
     if (id === 'about') {
       return `<div class="about-mark">F</div>
         <h2>FHH OS Desktop</h2>
-        <p>A unified desktop workspace by FHHWindows. Explore a focused desktop with a launcher, app windows, Notes, Calc, Terminal, File Manager and Settings.</p>
-        <div class="settings-row"><span>Version</span><b>1.0.0</b></div>
+        <p>A unified desktop workspace by FHHWindows. Explore a focused desktop with a launcher, app windows, Notes, Calc, Terminal, Browser, File Manager and Settings.</p>
+        <div class="settings-row"><span>Version</span><b>1.0.2</b></div>
         <div class="settings-row"><span>Runtime</span><b>Electron desktop app</b></div>
         <div class="settings-row"><span>Environment</span><b>${escapeHTML(window.fhhDesktop?.platform || 'desktop')}</b></div>
-        <div class="settings-row"><span>更新日志</span><button class="small-button" id="aboutChangelog" type="button">查看 1.0.0</button></div>
+        <div class="settings-row"><span>更新日志</span><button class="small-button" id="aboutChangelog" type="button">查看 1.0.2</button></div>
         <p class="muted">This is a desktop environment application, not a replacement for Windows and not a bootable operating system.</p>`;
     }
     return '';
@@ -214,15 +213,7 @@
     return null;
   }
 
-  function bringToFront(win) {
-    win.style.zIndex = String(++zIndex);
-  }
-
-  function setActiveTask(id) {
-    taskbarApps.querySelectorAll('.taskbar-app').forEach(t => {
-      t.classList.toggle('active', t.dataset.task === id);
-    });
-  }
+  function bringToFront(win) { win.style.zIndex = String(++zIndex); }
 
   function pickTopVisibleId() {
     let bestId = null, bestZ = -1;
@@ -234,18 +225,26 @@
     return bestId;
   }
 
+  function updateDockState() {
+    if (!dockInner) return;
+    $$('.dock-item[data-app]', dockInner).forEach(item => {
+      const id = item.dataset.app;
+      item.classList.toggle('running', openWindows.has(id));
+      item.classList.toggle('active', activeWindowId === id);
+    });
+  }
+
   function updateActiveWindow(id) {
     if (id && openWindows.has(id)) {
       const win = openWindows.get(id);
       if (win.classList.contains('minimized')) id = null;
-    } else {
-      id = null;
-    }
+    } else id = null;
+
     activeWindowId = id;
-    openWindows.forEach((win, key) => {
-      win.classList.toggle('active-window', key === id);
-    });
-    setActiveTask(id);
+    openWindows.forEach((win, key) => win.classList.toggle('active-window', key === id));
+    const appName = $('#menubarAppName');
+    if (appName) appName.textContent = id ? names[id] : 'FHH OS';
+    updateDockState();
     renderQuickPanelIfOpen();
   }
 
@@ -256,12 +255,9 @@
     minimizedByShowDesktop.delete(id);
     bringToFront(win);
     updateActiveWindow(id);
-    renderQuickPanelIfOpen();
   }
 
-  function restoreApp(id) {
-    activateWindow(id);
-  }
+  function restoreApp(id) { activateWindow(id); }
 
   function minimizeApp(id) {
     const win = openWindows.get(id);
@@ -273,6 +269,7 @@
       if (next) activateWindow(next);
       else updateActiveWindow(null);
     }
+    updateDockState();
     renderQuickPanelIfOpen();
   }
 
@@ -292,13 +289,12 @@
       minimizedByShowDesktop.delete(id);
       appKeyHandlers.delete(id);
     }
-    const task = taskbarApps.querySelector(`[data-task="${id}"]`);
-    if (task) task.remove();
     if (activeWindowId === id) {
       const next = pickTopVisibleId();
       if (next) updateActiveWindow(next);
       else updateActiveWindow(null);
     }
+    updateDockState();
     renderQuickPanelIfOpen();
   }
 
@@ -348,9 +344,7 @@
       const firstId = openWindows.keys().next().value;
       if (firstId) updateActiveWindow(firstId);
       renderQuickPanelIfOpen();
-    } else {
-      toast('No windows open');
-    }
+    } else toast('No windows open');
   }
 
   function cascadeWindows() {
@@ -362,7 +356,7 @@
       const step = 30;
       const maxLeft = Math.max(16, window.innerWidth - w - 16);
       const left = Math.max(16, Math.min(maxLeft, 40 + idx * step));
-      const top = Math.max(58, Math.min(window.innerHeight - 160, 70 + idx * step));
+      const top = Math.max(48, Math.min(window.innerHeight - 180, 60 + idx * step));
       win.style.left = left + 'px';
       win.style.top = top + 'px';
       idx++;
@@ -371,9 +365,8 @@
   }
 
   function updateMaxButton(win, maximized) {
-    const btn = $('.maximize', win);
+    const btn = $('.mac-max', win);
     if (!btn) return;
-    btn.textContent = maximized ? '❐' : '▢';
     btn.title = maximized ? 'Restore' : 'Maximize';
   }
 
@@ -411,20 +404,16 @@
       if (e.button !== 0 || e.target.closest('button')) return;
       if (win.classList.contains('maximized')) return;
       drag = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      left = win.offsetLeft;
-      top = win.offsetTop;
-      if (bar.setPointerCapture) {
-        try { bar.setPointerCapture(e.pointerId); } catch (_) {}
-      }
+      startX = e.clientX; startY = e.clientY;
+      left = win.offsetLeft; top = win.offsetTop;
+      if (bar.setPointerCapture) { try { bar.setPointerCapture(e.pointerId); } catch (_) {} }
     });
     bar.addEventListener('pointermove', e => {
       if (!drag) return;
       const maxX = Math.max(0, window.innerWidth - win.offsetWidth);
-      const maxY = Math.max(48, window.innerHeight - 120);
+      const maxY = Math.max(40, window.innerHeight - 140);
       const x = Math.max(0, Math.min(maxX, left + e.clientX - startX));
-      const y = Math.max(48, Math.min(maxY, top + e.clientY - startY));
+      const y = Math.max(40, Math.min(maxY, top + e.clientY - startY));
       win.style.left = x + 'px';
       win.style.top = y + 'px';
     });
@@ -444,16 +433,10 @@
         localStorage.setItem('fhh-os-notes', editor.value);
         const t = new Intl.DateTimeFormat(undefined, {hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(new Date());
         status.textContent = `Saved locally · ${t}`;
-      } catch (_) {
-        status.textContent = 'Storage unavailable';
-      }
+      } catch (_) { status.textContent = 'Storage unavailable'; }
     };
     editor.addEventListener('input', update);
-    $('#clearNotes', win).addEventListener('click', () => {
-      editor.value = '';
-      update();
-      editor.focus();
-    });
+    $('#clearNotes', win).addEventListener('click', () => { editor.value = ''; update(); editor.focus(); });
     update();
   }
 
@@ -475,29 +458,21 @@
       } else if (k === '.') {
         if (calcFresh) { calcValue = '0.'; calcFresh = false; }
         else if (!calcValue.includes('.')) calcValue += '.';
-      } else if (k === 'clear') {
-        calcValue = '0'; calcStored = null; calcOp = null; calcFresh = false;
-      } else if (k === 'back') {
-        calcValue = calcValue.length > 1 ? calcValue.slice(0, -1) : '0';
-      } else if (k === 'sign') {
-        calcValue = String(Number(calcValue) * -1);
-      } else if (k === 'percent') {
-        calcValue = String(Number(calcValue) / 100);
-      } else if (['+','−','×','÷'].includes(k)) {
+      } else if (k === 'clear') { calcValue = '0'; calcStored = null; calcOp = null; calcFresh = false; }
+      else if (k === 'back') { calcValue = calcValue.length > 1 ? calcValue.slice(0, -1) : '0'; }
+      else if (k === 'sign') { calcValue = String(Number(calcValue) * -1); }
+      else if (k === 'percent') { calcValue = String(Number(calcValue) / 100); }
+      else if (['+','−','×','÷'].includes(k)) {
         if (calcOp && !calcFresh && calcStored !== null) {
           const v = doMath(calcStored, Number(calcValue), calcOp);
           calcValue = v === null ? 'Error' : String(Number(v.toPrecision(11)));
         }
-        calcStored = Number(calcValue);
-        calcOp = k;
-        calcFresh = true;
+        calcStored = Number(calcValue); calcOp = k; calcFresh = true;
       } else if (k === '=') {
         if (calcOp && calcStored !== null) {
           const v = doMath(calcStored, Number(calcValue), calcOp);
           calcValue = v === null ? 'Cannot divide by zero' : String(Number(v.toPrecision(11)));
-          calcStored = null;
-          calcOp = null;
-          calcFresh = true;
+          calcStored = null; calcOp = null; calcFresh = true;
         }
       }
       render();
@@ -534,12 +509,8 @@
         e.preventDefault();
         if (histIndex === -1) return;
         histIndex++;
-        if (histIndex >= history.length) {
-          histIndex = -1;
-          input.value = '';
-        } else {
-          input.value = history[histIndex] || '';
-        }
+        if (histIndex >= history.length) { histIndex = -1; input.value = ''; }
+        else input.value = history[histIndex] || '';
       }
     });
 
@@ -574,13 +545,13 @@
           '  clear             clear output',
           '  exit              close terminal'
         ],
-        about: () => ['FHH Terminal 1.0.0', 'Safe command simulator; no shell access.'],
+        about: () => ['FHH Terminal 1.0.2', 'Safe command simulator; no shell access.'],
         changelog: () => { openApp('changelog'); return ['Opening update log...']; },
         date: () => [new Date().toString()],
         whoami: () => ['guest — local FHH OS session'],
         ls: () => ['Applications/', 'Documents/', 'Projects/', 'Readme.fhh'],
         status: () => ['Desktop ........ ready', 'Workspace ...... local', 'System access .. restricted'],
-        version: () => ['FHH OS Desktop 1.0.0'],
+        version: () => ['FHH OS Desktop 1.0.2'],
         history: () => history.map((c, i) => `${String(i + 1).padStart(2, ' ')}  ${c}`),
         clear: () => '__CLEAR__',
         exit: () => '__CLOSE__',
@@ -588,34 +559,24 @@
         minimize: () => { minimizeAll(); return ['Windows minimized.']; },
         open: () => {
           const app = arg.trim().toLowerCase();
-          if (names[app]) {
-            openApp(app);
-            return [`Opening ${names[app]}...`];
-          }
+          if (names[app]) { openApp(app); return [`Opening ${names[app]}...`]; }
           return [`Unknown app: ${arg || '(none)'}. Try: files, notes, calc, terminal, browser, settings, about, changelog`];
         },
         theme: () => {
           const t = arg.trim().toLowerCase();
-          if (t === 'light' || t === 'dark') {
-            applyTheme(t === 'light');
-            return [`Theme switched to ${t}.`];
-          }
+          if (t === 'light' || t === 'dark') { applyTheme(t === 'light'); return [`Theme switched to ${t}.`]; }
           return ['Usage: theme light | dark'];
         }
       };
 
-      if (cmd === 'clear') {
-        out.innerHTML = '';
-      } else if (cmd === 'echo') {
-        add(arg);
-      } else if (commands[cmd]) {
+      if (cmd === 'clear') out.innerHTML = '';
+      else if (cmd === 'echo') add(arg);
+      else if (commands[cmd]) {
         const result = commands[cmd]();
         if (result === '__CLEAR__') out.innerHTML = '';
         else if (result === '__CLOSE__') closeApp('terminal');
         else result.forEach(line => add(line));
-      } else {
-        add(`Command not found: ${cmd}. Type help.`);
-      }
+      } else add(`Command not found: ${cmd}. Type help.`);
       input.value = '';
     });
   }
@@ -633,10 +594,8 @@
     const urlInput = $('#browserUrl', win);
     const status = $('#browserStatus', win);
     if (!view || !urlInput) return;
-
     const setStatus = text => { if (status) status.textContent = text; };
-
-    const go = (target) => {
+    const go = target => {
       const url = normalizeBrowserUrl(target);
       setStatus('Loading…');
       view.src = url;
@@ -644,32 +603,22 @@
 
     $('#browserGo', win)?.addEventListener('click', () => go(urlInput.value));
     urlInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        go(urlInput.value);
-      }
+      if (e.key === 'Enter') { e.preventDefault(); go(urlInput.value); }
     });
     $('#browserBack', win)?.addEventListener('click', () => {
-      if (view.canGoBack()) view.goBack();
+      if (typeof view.canGoBack === 'function' && view.canGoBack()) view.goBack();
     });
     $('#browserForward', win)?.addEventListener('click', () => {
-      if (view.canGoForward()) view.goForward();
+      if (typeof view.canGoForward === 'function' && view.canGoForward()) view.goForward();
     });
     $('#browserReload', win)?.addEventListener('click', () => view.reload());
     $('#browserHome', win)?.addEventListener('click', () => go('https://www.bing.com'));
 
     view.addEventListener('did-start-loading', () => setStatus('Loading…'));
     view.addEventListener('did-stop-loading', () => setStatus('Done'));
-    view.addEventListener('did-navigate', e => {
-      urlInput.value = e.url || '';
-      setStatus(e.url || 'Loaded');
-    });
-    view.addEventListener('did-navigate-in-page', e => {
-      urlInput.value = e.url || '';
-    });
-    view.addEventListener('did-fail-load', e => {
-      if (e.errorCode !== -3) setStatus(`Load failed (${e.errorCode})`);
-    });
+    view.addEventListener('did-navigate', e => { urlInput.value = e.url || ''; setStatus(e.url || 'Loaded'); });
+    view.addEventListener('did-navigate-in-page', e => { urlInput.value = e.url || ''; });
+    view.addEventListener('did-fail-load', e => { if (e.errorCode !== -3) setStatus(`Load failed (${e.errorCode})`); });
 
     urlInput.value = view.src || 'https://www.bing.com';
   }
@@ -699,8 +648,7 @@
     wallpaperButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.wallpaper;
-        const value = WALLPAPER_PRESETS[key] || '';
-        applyWallpaper(value);
+        applyWallpaper(WALLPAPER_PRESETS[key] || '');
         try { localStorage.setItem(WALLPAPER_KEY, JSON.stringify({type:'preset', value:key})); } catch (_) {}
         setActiveWallpaperBtn(key);
       });
@@ -749,10 +697,7 @@
       applyTheme(false);
       applyWallpaper('');
       const ed = $('#notesEditor');
-      if (ed) {
-        ed.value = '';
-        ed.dispatchEvent(new Event('input', {bubbles:true}));
-      }
+      if (ed) { ed.value = ''; ed.dispatchEvent(new Event('input', {bubbles:true})); }
       if (fileInput) fileInput.value = '';
       setActiveWallpaperBtn('default');
       toast('Local data cleared');
@@ -765,10 +710,7 @@
     closeStartMenu();
     closeQuickPanel();
 
-    if (openWindows.has(id)) {
-      activateWindow(id);
-      return;
-    }
+    if (openWindows.has(id)) { activateWindow(id); return; }
 
     const win = document.createElement('section');
     win.className = 'app-window' +
@@ -776,13 +718,13 @@
       (id === 'browser' ? ' browser-window' : '');
     win.style.zIndex = String(++zIndex);
     win.innerHTML = `<div class="window-titlebar">
+        <div class="mac-controls">
+          <button class="mac-control mac-close" title="Close"></button>
+          <button class="mac-control mac-min" title="Minimize"></button>
+          <button class="mac-control mac-max" title="Maximize"></button>
+        </div>
         <span class="window-app-icon">${symbols[id]}</span>
         <span class="window-title">${names[id]}</span>
-        <div class="window-controls">
-          <button class="minimize" title="Minimize">—</button>
-          <button class="maximize" title="Maximize">▢</button>
-          <button class="close" title="Close">×</button>
-        </div>
       </div>
       <div class="window-content">${appContent(id)}</div>`;
 
@@ -796,7 +738,7 @@
         const step = (cascadeIndex % 6) * 26;
         cascadeIndex++;
         const left = Math.max(16, Math.min(window.innerWidth - w - 16, baseLeft + step - 60));
-        const top = Math.max(58, Math.min(window.innerHeight - 160, 70 + step));
+        const top = Math.max(42, Math.min(window.innerHeight - 180, 56 + step));
         win.style.left = left + 'px';
         win.style.top = top + 'px';
       }
@@ -811,22 +753,14 @@
       updateActiveWindow(id);
     });
 
-    $('.close', win).addEventListener('click', e => { e.stopPropagation(); closeApp(id); });
-    $('.minimize', win).addEventListener('click', e => { e.stopPropagation(); minimizeApp(id); });
-    $('.maximize', win).addEventListener('click', e => { e.stopPropagation(); toggleMaximize(id); });
+    $('.mac-close', win).addEventListener('click', e => { e.stopPropagation(); closeApp(id); });
+    $('.mac-min', win).addEventListener('click', e => { e.stopPropagation(); minimizeApp(id); });
+    $('.mac-max', win).addEventListener('click', e => { e.stopPropagation(); toggleMaximize(id); });
 
     titlebar.addEventListener('dblclick', e => {
       if (e.target.closest('button')) return;
       toggleMaximize(id);
     });
-
-    const task = document.createElement('button');
-    task.className = 'taskbar-app';
-    task.dataset.task = id;
-    task.title = names[id];
-    task.textContent = symbols[id];
-    task.addEventListener('click', () => toggleTaskbarApp(id));
-    taskbarApps.appendChild(task);
 
     if (id === 'notes') initNotes(win);
     if (id === 'calc') initCalc(win);
@@ -848,8 +782,7 @@
     activateWindow(id);
   }
 
-  /* ---------- Start menu ---------- */
-
+  /* Launchpad / start menu */
   function filterStartApps(query) {
     const q = String(query || '').trim().toLowerCase();
     let visible = 0;
@@ -875,27 +808,21 @@
       setTimeout(() => { try { search.focus(); } catch (_) {} }, 30);
     }
   }
-
-  function closeStartMenu() {
-    menu.classList.remove('open');
-  }
-
+  function closeStartMenu() { menu.classList.remove('open'); }
   function toggleStartMenu() {
     if (menu.classList.contains('open')) closeStartMenu();
     else openStartMenu();
   }
 
-  /* ---------- Quick panel ---------- */
-
+  /* Quick panel */
   function renderQuickPanel() {
     const qp = $('#quickPanel');
     if (!qp) return;
 
     const qw = $('#quickWindows');
     if (qw) {
-      if (!openWindows.size) {
-        qw.innerHTML = '<div class="quick-empty">No open windows</div>';
-      } else {
+      if (!openWindows.size) qw.innerHTML = '<div class="quick-empty">No open windows</div>';
+      else {
         qw.innerHTML = '';
         openWindows.forEach((win, id) => {
           const btn = document.createElement('button');
@@ -903,23 +830,11 @@
           btn.className = 'quick-window-row';
           const minimized = win.classList.contains('minimized');
           const isActive = activeWindowId === id;
-          const icon = document.createElement('span');
-          icon.className = 'quick-win-icon';
-          icon.textContent = symbols[id] || '▢';
-          const name = document.createElement('span');
-          name.className = 'quick-win-name';
-          name.textContent = names[id] || id;
-          const state = document.createElement('span');
-          state.className = 'quick-win-state';
-          state.textContent = minimized ? 'Min' : (isActive ? 'Active' : 'Open');
-          btn.appendChild(icon);
-          btn.appendChild(name);
-          btn.appendChild(state);
-          btn.addEventListener('click', () => {
-            if (minimized) restoreApp(id);
-            else activateWindow(id);
-            closeQuickPanel();
-          });
+          const icon = document.createElement('span'); icon.className = 'quick-win-icon'; icon.textContent = symbols[id] || '▢';
+          const name = document.createElement('span'); name.className = 'quick-win-name'; name.textContent = names[id] || id;
+          const state = document.createElement('span'); state.className = 'quick-win-state'; state.textContent = minimized ? 'Min' : (isActive ? 'Active' : 'Open');
+          btn.appendChild(icon); btn.appendChild(name); btn.appendChild(state);
+          btn.addEventListener('click', () => { if (minimized) restoreApp(id); else activateWindow(id); closeQuickPanel(); });
           qw.appendChild(btn);
         });
       }
@@ -927,20 +842,14 @@
 
     const qn = $('#quickNotifications');
     if (qn) {
-      if (!notifications.length) {
-        qn.innerHTML = '<div class="quick-empty">No notifications</div>';
-      } else {
+      if (!notifications.length) qn.innerHTML = '<div class="quick-empty">No notifications</div>';
+      else {
         qn.innerHTML = '';
         notifications.slice().reverse().slice(0, 6).forEach(n => {
-          const row = document.createElement('div');
-          row.className = 'quick-notice';
-          const msg = document.createElement('span');
-          msg.textContent = n.message;
-          const time = document.createElement('small');
-          time.textContent = n.time;
-          row.appendChild(msg);
-          row.appendChild(time);
-          qn.appendChild(row);
+          const row = document.createElement('div'); row.className = 'quick-notice';
+          const msg = document.createElement('span'); msg.textContent = n.message;
+          const time = document.createElement('small'); time.textContent = n.time;
+          row.appendChild(msg); row.appendChild(time); qn.appendChild(row);
         });
       }
     }
@@ -953,70 +862,46 @@
       if (b) b.textContent = light ? 'Dark theme' : 'Light theme';
     }
   }
-
   function renderQuickPanelIfOpen() {
     const qp = $('#quickPanel');
     if (qp && qp.classList.contains('open')) renderQuickPanel();
   }
-
   function openQuickPanel() {
     const qp = $('#quickPanel');
     if (!qp) return;
-    closeStartMenu();
-    hideContextMenu();
-    updateClock();
-    qp.classList.add('open');
-    qp.setAttribute('aria-hidden', 'false');
+    closeStartMenu(); hideContextMenu(); updateClock();
+    qp.classList.add('open'); qp.setAttribute('aria-hidden', 'false');
     renderQuickPanel();
   }
-
   function closeQuickPanel() {
     const qp = $('#quickPanel');
     if (!qp) return;
-    qp.classList.remove('open');
-    qp.setAttribute('aria-hidden', 'true');
+    qp.classList.remove('open'); qp.setAttribute('aria-hidden', 'true');
   }
-
   function toggleQuickPanel() {
     const qp = $('#quickPanel');
     if (!qp) return;
-    if (qp.classList.contains('open')) closeQuickPanel();
-    else openQuickPanel();
+    if (qp.classList.contains('open')) closeQuickPanel(); else openQuickPanel();
   }
 
-  /* ---------- Lock screen ---------- */
-
+  /* Lock */
   function lockSession() {
     const ls = $('#lockScreen');
     if (!ls || ls.classList.contains('show')) return;
-    hideContextMenu();
-    closeStartMenu();
-    closeQuickPanel();
-    updateClock();
-    ls.classList.add('show');
-    ls.setAttribute('aria-hidden', 'false');
-    document.documentElement.classList.add('locked');
-    setTimeout(() => {
-      try { $('#unlockButton')?.focus(); } catch (_) {}
-    }, 50);
+    hideContextMenu(); closeStartMenu(); closeQuickPanel(); updateClock();
+    ls.classList.add('show'); ls.setAttribute('aria-hidden', 'false');
+    setTimeout(() => { try { $('#unlockButton')?.focus(); } catch (_) {} }, 50);
   }
-
   function unlockSession() {
     const ls = $('#lockScreen');
     if (!ls || !ls.classList.contains('show')) return;
-    ls.classList.remove('show');
-    ls.setAttribute('aria-hidden', 'true');
-    document.documentElement.classList.remove('locked');
+    ls.classList.remove('show'); ls.setAttribute('aria-hidden', 'true');
     toast('Session unlocked');
   }
 
-  /* ---------- Context menu ---------- */
-
+  /* Context menu */
   function hideContextMenu() {
-    if (contextMenu) {
-      contextMenu.remove();
-      contextMenu = null;
-    }
+    if (contextMenu) { contextMenu.remove(); contextMenu = null; }
   }
 
   function showContextMenu(x, y, items) {
@@ -1027,10 +912,7 @@
 
     items.forEach(item => {
       if (item.divider) {
-        const d = document.createElement('div');
-        d.className = 'context-menu-divider';
-        el.appendChild(d);
-        return;
+        const d = document.createElement('div'); d.className = 'context-menu-divider'; el.appendChild(d); return;
       }
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1038,47 +920,29 @@
       btn.setAttribute('role', 'menuitem');
       if (item.disabled) btn.disabled = true;
 
-      const icon = document.createElement('span');
-      icon.className = 'context-menu-icon';
-      icon.textContent = item.icon || '';
-
-      const label = document.createElement('span');
-      label.className = 'context-menu-label';
-      label.textContent = item.label;
-
-      btn.appendChild(icon);
-      btn.appendChild(label);
+      const icon = document.createElement('span'); icon.className = 'context-menu-icon'; icon.textContent = item.icon || '';
+      const label = document.createElement('span'); label.className = 'context-menu-label'; label.textContent = item.label;
+      btn.appendChild(icon); btn.appendChild(label);
 
       if (item.shortcut) {
-        const sc = document.createElement('span');
-        sc.className = 'context-menu-shortcut';
-        sc.textContent = item.shortcut;
-        btn.appendChild(sc);
+        const sc = document.createElement('span'); sc.className = 'context-menu-shortcut'; sc.textContent = item.shortcut; btn.appendChild(sc);
       }
-
       btn.addEventListener('click', ev => {
-        ev.stopPropagation();
-        hideContextMenu();
+        ev.stopPropagation(); hideContextMenu();
         if (typeof item.action === 'function') item.action();
       });
-
       el.appendChild(btn);
     });
 
-    el.style.left = '0px';
-    el.style.top = '0px';
-    el.style.visibility = 'hidden';
-    document.body.appendChild(el);
-    contextMenu = el;
+    el.style.left = '0px'; el.style.top = '0px'; el.style.visibility = 'hidden';
+    document.body.appendChild(el); contextMenu = el;
 
     const rect = el.getBoundingClientRect();
     const vw = window.innerWidth, vh = window.innerHeight;
     let left = x, top = y;
     if (left + rect.width > vw - 8) left = Math.max(8, vw - rect.width - 8);
     if (top + rect.height > vh - 8) top = Math.max(8, vh - rect.height - 8);
-    el.style.left = left + 'px';
-    el.style.top = top + 'px';
-    el.style.visibility = 'visible';
+    el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.visibility = 'visible';
   }
 
   function copyFieldSelection(field, cut) {
@@ -1095,9 +959,7 @@
       navigator.clipboard.writeText(text).then(remove).catch(() => {
         if (!document.execCommand(cut ? 'cut' : 'copy')) toast('Clipboard unavailable');
       });
-    } else if (!document.execCommand(cut ? 'cut' : 'copy')) {
-      toast('Clipboard unavailable');
-    }
+    } else if (!document.execCommand(cut ? 'cut' : 'copy')) toast('Clipboard unavailable');
   }
 
   function pasteIntoField(field) {
@@ -1113,9 +975,7 @@
       navigator.clipboard.readText().then(insert).catch(() => {
         if (!document.execCommand('paste')) toast('Paste unavailable in this environment');
       });
-    } else if (!document.execCommand('paste')) {
-      toast('Paste unavailable in this environment');
-    }
+    } else if (!document.execCommand('paste')) toast('Paste unavailable in this environment');
   }
 
   function buildEditMenu(field) {
@@ -1200,50 +1060,108 @@
     ];
   }
 
-  function taskbarBlankMenu() {
-    return [
-      {label:'Cascade windows', icon:'❐', action: cascadeWindows},
-      {label:'Show desktop', icon:'▢', action: toggleShowDesktop},
-      {label:'Open terminal', icon:'⌘', action:() => openApp('terminal')},
-      {label:'Open browser', icon:'◎', action:() => openApp('browser')},
+  function menubarMenuItems(key) {
+    const light = document.documentElement.classList.contains('light-mode');
+    if (key === 'file') return [
+      {label:'New Note', icon:'▤', action:()=>openApp('notes')},
+      {label:'New Terminal', icon:'⌘', action:()=>openApp('terminal')},
+      {label:'New Browser', icon:'◎', action:()=>openApp('browser')},
       {divider:true},
-      {label:'Lock session', icon:'⚿', action: lockSession}
+      {label:'Close Active Window', icon:'×', danger:true, disabled:!activeWindowId, action:()=>{ if(activeWindowId) closeApp(activeWindowId); }}
+    ];
+    if (key === 'edit') return [
+      {label:'Select All (Notes)', icon:'▦', action:()=>{ const ed=$('#notesEditor'); if(ed){ ed.focus(); ed.select(); } else toast('Open Notes first'); }},
+      {label:'Clear Notifications', icon:'⌫', action:()=>{ notifications.length=0; renderQuickPanelIfOpen(); toast('Notifications cleared'); }},
+      {divider:true},
+      {label:'Minimize All', icon:'—', action:minimizeAll},
+      {label:'Show Desktop', icon:'▢', action:toggleShowDesktop}
+    ];
+    if (key === 'view') return [
+      {label: light ? 'Switch to Dark' : 'Switch to Light', icon:'◐', action:()=>applyTheme(!light)},
+      {label:'Wallpaper Settings', icon:'▣', action:()=>openApp('settings')},
+      {label:'Toggle Dock Magnification', icon:'◎', action:()=>{ dockMagnifyEnabled=!dockMagnifyEnabled; if(!dockMagnifyEnabled) resetDockMagnify(); toast('Dock magnification '+(dockMagnifyEnabled?'on':'off')); }}
+    ];
+    if (key === 'window') return [
+      {label:'Cascade Windows', icon:'❐', action:cascadeWindows},
+      {label:'Minimize All', icon:'—', action:minimizeAll},
+      {label:'Close All Windows', icon:'×', danger:true, action:()=>{ [...openWindows.keys()].forEach(k=>closeApp(k)); }}
+    ];
+    return [
+      {label:'更新日志 1.0.2', icon:'✦', action:()=>openApp('changelog')},
+      {label:'About FHH OS', icon:'F', action:()=>openApp('about')},
+      {label:'Lock Session', icon:'⚿', action:lockSession}
     ];
   }
-
-  /* ---------- Clock ---------- */
 
   function updateClock() {
     const now = new Date();
     const timeStr = new Intl.DateTimeFormat(undefined, {hour:'2-digit', minute:'2-digit'}).format(now);
     const dateStr = new Intl.DateTimeFormat(undefined, {day:'2-digit', month:'2-digit', year:'numeric'}).format(now);
-    const topStr = new Intl.DateTimeFormat(undefined, {weekday:'short', day:'2-digit', month:'short'}).format(now).toUpperCase();
     const longDate = new Intl.DateTimeFormat(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(now);
-
-    const clock = $('#clock'); if (clock) clock.textContent = timeStr;
-    const date = $('#date'); if (date) date.textContent = dateStr;
-    const topDate = $('#topDate'); if (topDate) topDate.textContent = topStr;
+    const mc = $('#menubarClock'); if (mc) { mc.textContent = timeStr; mc.title = longDate; }
     const qc = $('#quickClock'); if (qc) qc.textContent = timeStr;
     const qd = $('#quickDate'); if (qd) qd.textContent = longDate;
     const lc = $('#lockClock'); if (lc) lc.textContent = timeStr;
     const ld = $('#lockDate'); if (ld) ld.textContent = longDate;
   }
 
-  /* ---------- Global bindings ---------- */
+  function resetDockMagnify() {
+    if (!dockInner) return;
+    $$('.dock-item', dockInner).forEach(item => {
+      item.style.setProperty('--scale', '1');
+      item.style.setProperty('--ty', '0px');
+    });
+  }
 
+  function bindDock() {
+    if (!dockInner) return;
+    $$('.dock-item', dockInner).forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.remove('bounce'); void item.offsetWidth; item.classList.add('bounce');
+        if (item.dataset.action === 'start') toggleStartMenu();
+        else if (item.dataset.app) openApp(item.dataset.app);
+      });
+      item.addEventListener('animationend', () => item.classList.remove('bounce'));
+    });
+
+    dockInner.addEventListener('pointermove', e => {
+      if (!dockMagnifyEnabled) return;
+      const rect = dockInner.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      $$('.dock-item', dockInner).forEach(item => {
+        const center = item.offsetLeft + item.offsetWidth / 2;
+        const dist = Math.abs(x - center);
+        const influence = Math.max(0, 1 - dist / 130);
+        const scale = 1 + influence * 0.38;
+        const ty = -influence * 20;
+        item.style.setProperty('--scale', scale.toFixed(3));
+        item.style.setProperty('--ty', ty.toFixed(1) + 'px');
+      });
+    });
+    dockInner.addEventListener('pointerleave', resetDockMagnify);
+  }
+
+  /* Bindings */
   $$('[data-app]').forEach(button => {
     button.addEventListener('click', () => openApp(button.dataset.app));
   });
 
   $('#widgetChangelogBtn')?.addEventListener('click', () => openApp('changelog'));
 
-  $('#startButton')?.addEventListener('click', e => {
-    e.stopPropagation();
-    toggleStartMenu();
+  $('#menubarLogo')?.addEventListener('click', e => { e.stopPropagation(); toggleStartMenu(); });
+  $('#menubarQuick')?.addEventListener('click', e => { e.stopPropagation(); toggleQuickPanel(); });
+  $('#menubarClock')?.addEventListener('click', e => { e.stopPropagation(); toggleQuickPanel(); });
+  $('#menubarWifi')?.addEventListener('click', () => toast('Network: local session'));
+
+  $$('.menubar-item').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const rect = btn.getBoundingClientRect();
+      showContextMenu(rect.left, rect.bottom + 4, menubarMenuItems(btn.dataset.menu));
+    });
   });
 
   $('#startSearchBox')?.addEventListener('click', () => $('#startSearch')?.focus());
-
   const startSearch = $('#startSearch');
   startSearch?.addEventListener('input', () => filterStartApps(startSearch.value));
   startSearch?.addEventListener('keydown', e => {
@@ -1252,61 +1170,40 @@
       const first = $$('#startApps button').find(btn => !btn.hidden);
       if (first) first.click();
     } else if (e.key === 'Escape') {
-      e.preventDefault();
-      closeStartMenu();
-      $('#startButton')?.focus();
+      e.preventDefault(); closeStartMenu(); $('#menubarLogo')?.focus();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       const first = $$('#startApps button').find(btn => !btn.hidden);
       if (first) first.focus();
     }
   });
+  menu?.addEventListener('click', e => { if (e.target === menu) closeStartMenu(); });
 
   $('#lockButton')?.addEventListener('click', lockSession);
   $('#unlockButton')?.addEventListener('click', e => { e.stopPropagation(); unlockSession(); });
   $('#lockScreen')?.addEventListener('click', unlockSession);
-
-  $('#tray')?.addEventListener('click', e => {
-    e.stopPropagation();
-    toggleQuickPanel();
-  });
-  $('#tray')?.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggleQuickPanel();
-    }
-  });
 
   $('#quickClose')?.addEventListener('click', closeQuickPanel);
   $('#quickThemeToggle')?.addEventListener('click', () => {
     applyTheme(!document.documentElement.classList.contains('light-mode'));
     renderQuickPanel();
   });
-  $('#quickShowDesktop')?.addEventListener('click', () => {
-    toggleShowDesktop();
-    closeQuickPanel();
-  });
-  $('#quickOpenTerminal')?.addEventListener('click', () => {
-    openApp('terminal');
-    closeQuickPanel();
-  });
-  $('#quickLock')?.addEventListener('click', () => {
-    closeQuickPanel();
-    lockSession();
-  });
-
-  $('#taskbarSpacer')?.addEventListener('dblclick', toggleShowDesktop);
+  $('#quickShowDesktop')?.addEventListener('click', () => { toggleShowDesktop(); closeQuickPanel(); });
+  $('#quickOpenTerminal')?.addEventListener('click', () => { openApp('terminal'); closeQuickPanel(); });
+  $('#quickLock')?.addEventListener('click', () => { closeQuickPanel(); lockSession(); });
 
   document.addEventListener('pointerdown', e => {
     const t = e.target;
     if (!(t instanceof Element)) return;
+
     if (!t.closest('.context-menu')) hideContextMenu();
-    if (!t.closest('#startMenu') && !t.closest('#startButton')) closeStartMenu();
-    if (!t.closest('#quickPanel') && !t.closest('#tray')) closeQuickPanel();
+    if (!t.closest('#startMenu') && !t.closest('#menubarLogo') && !t.closest('[data-action="start"]')) closeStartMenu();
+    if (!t.closest('#quickPanel') && !t.closest('#menubarQuick') && !t.closest('#menubarClock')) closeQuickPanel();
 
     if (
       !t.closest('.app-window') &&
-      !t.closest('.taskbar') &&
+      !t.closest('.menubar') &&
+      !t.closest('.dock') &&
       !t.closest('.start-menu') &&
       !t.closest('.quick-panel') &&
       !t.closest('.context-menu') &&
@@ -1323,10 +1220,7 @@
     if (!(target instanceof Element)) return;
 
     const field = target.closest('input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]');
-    if (field) {
-      showContextMenu(e.clientX, e.clientY, buildEditMenu(field));
-      return;
-    }
+    if (field) { showContextMenu(e.clientX, e.clientY, buildEditMenu(field)); return; }
 
     const startApp = target.closest('#startMenu [data-app]');
     if (startApp) {
@@ -1338,9 +1232,11 @@
       return;
     }
 
-    const taskApp = target.closest('.taskbar-app');
-    if (taskApp) {
-      showContextMenu(e.clientX, e.clientY, taskbarAppMenu(taskApp.dataset.task));
+    const dockApp = target.closest('.dock-item[data-app]');
+    if (dockApp) {
+      const id = dockApp.dataset.app;
+      if (openWindows.has(id)) showContextMenu(e.clientX, e.clientY, taskbarAppMenu(id));
+      else showContextMenu(e.clientX, e.clientY, desktopIconMenu(id));
       return;
     }
 
@@ -1348,63 +1244,29 @@
     if (titlebar) {
       const win = titlebar.closest('.app-window');
       const id = getWindowId(win);
-      if (id) {
-        showContextMenu(e.clientX, e.clientY, windowMenu(id));
-        return;
-      }
+      if (id) { showContextMenu(e.clientX, e.clientY, windowMenu(id)); return; }
     }
 
     const appWindow = target.closest('.app-window');
     if (appWindow) {
       const id = getWindowId(appWindow);
-      if (id) {
-        showContextMenu(e.clientX, e.clientY, windowMenu(id));
-        return;
-      }
+      if (id) { showContextMenu(e.clientX, e.clientY, windowMenu(id)); return; }
     }
 
     const icon = target.closest('.desktop-icon');
-    if (icon) {
-      showContextMenu(e.clientX, e.clientY, desktopIconMenu(icon.dataset.app));
-      return;
-    }
+    if (icon) { showContextMenu(e.clientX, e.clientY, desktopIconMenu(icon.dataset.app)); return; }
 
-    const startBtn = target.closest('#startButton');
-    if (startBtn) {
-      showContextMenu(e.clientX, e.clientY, [
-        {label:'Settings', icon:'⚙', action:() => openApp('settings')},
-        {label:'Terminal', icon:'⌘', action:() => openApp('terminal')},
-        {label:'Browser', icon:'◎', action:() => openApp('browser')},
-        {label:'更新日志', icon:'✦', action:() => openApp('changelog')},
-        {divider:true},
-        {label:'Lock session', icon:'⚿', action: lockSession},
-        {label:'Close all windows', icon:'×', danger:true, action:() => { [...openWindows.keys()].forEach(k => closeApp(k)); }}
-      ]);
-      return;
-    }
+    const menubar = target.closest('.menubar');
+    if (menubar) { showContextMenu(e.clientX, e.clientY, trayMenu()); return; }
 
-    const startMenu = target.closest('#startMenu');
-    if (startMenu) {
-      showContextMenu(e.clientX, e.clientY, [
-        {label:'Open settings', icon:'⚙', action:() => openApp('settings')},
-        {label:'更新日志', icon:'✦', action:() => openApp('changelog')},
-        {label:'Lock session', icon:'⚿', action: lockSession},
-        {label:'Close start menu', icon:'×', action: closeStartMenu}
-      ]);
-      return;
-    }
-
-    const tray = target.closest('#tray');
-    if (tray) {
-      showContextMenu(e.clientX, e.clientY, trayMenu());
-      return;
-    }
-
-    const taskbar = target.closest('.taskbar');
-    if (taskbar) {
-      showContextMenu(e.clientX, e.clientY, taskbarBlankMenu());
-      return;
-    }
+    const dock = target.closest('.dock');
+    if (dock) { showContextMenu(e.clientX, e.clientY, [
+      {label:'Cascade Windows', icon:'❐', action:cascadeWindows},
+      {label:'Minimize All', icon:'—', action:minimizeAll},
+      {label:'Open Settings', icon:'⚙', action:()=>openApp('settings')},
+      {divider:true},
+      {label:'Lock session', icon:'⚿', action:lockSession}
+    ]); return; }
 
     showContextMenu(e.clientX, e.clientY, desktopMenu());
   });
@@ -1412,32 +1274,21 @@
   document.addEventListener('keydown', e => {
     if (isLocked()) {
       if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
-        e.preventDefault();
-        unlockSession();
+        e.preventDefault(); unlockSession();
       }
       return;
     }
 
     if (e.key === 'Escape') {
-      hideContextMenu();
-      closeQuickPanel();
+      hideContextMenu(); closeQuickPanel();
       if (!e.target.closest?.('#startSearch')) closeStartMenu();
     }
 
     const isMeta = e.key === 'Meta' || e.key === 'OS';
-    if (isMeta) {
-      metaDown = true;
-      e.preventDefault();
-      return;
-    }
+    if (isMeta) { metaDown = true; e.preventDefault(); return; }
     if (metaDown) metaDown = false;
 
-    if (e.ctrlKey && e.key === 'Escape') {
-      e.preventDefault();
-      toggleStartMenu();
-      return;
-    }
-
+    if (e.ctrlKey && e.key === 'Escape') { e.preventDefault(); toggleStartMenu(); return; }
     if (isTypingTarget(e.target)) return;
 
     const key = (e.key || '').toLowerCase();
@@ -1447,23 +1298,9 @@
     if (e.ctrlKey && e.altKey && key === 'f') { e.preventDefault(); openApp('files'); return; }
     if (e.ctrlKey && e.altKey && key === 'b') { e.preventDefault(); openApp('browser'); return; }
     if (e.ctrlKey && e.shiftKey && key === 'd') { e.preventDefault(); toggleShowDesktop(); return; }
-    if (e.ctrlKey && e.shiftKey && key === 'w') {
-      e.preventDefault();
-      if (activeWindowId) closeApp(activeWindowId);
-      else toast('No active window');
-      return;
-    }
-    if (e.ctrlKey && e.shiftKey && key === 'm') {
-      e.preventDefault();
-      if (activeWindowId) minimizeApp(activeWindowId);
-      else toast('No active window');
-      return;
-    }
-    if (e.ctrlKey && !e.altKey && !e.shiftKey && key === 'l') {
-      e.preventDefault();
-      lockSession();
-      return;
-    }
+    if (e.ctrlKey && e.shiftKey && key === 'w') { e.preventDefault(); if (activeWindowId) closeApp(activeWindowId); else toast('No active window'); return; }
+    if (e.ctrlKey && e.shiftKey && key === 'm') { e.preventDefault(); if (activeWindowId) minimizeApp(activeWindowId); else toast('No active window'); return; }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && key === 'l') { e.preventDefault(); lockSession(); return; }
 
     if (activeWindowId === 'calc' && appKeyHandlers.has('calc')) {
       let mapped = null;
@@ -1475,16 +1312,11 @@
       else if (e.key === 'Enter' || e.key === '=') mapped = '=';
       else if (e.key === 'Backspace') mapped = 'back';
       else if (e.key === 'Escape') mapped = 'clear';
-      if (mapped) {
-        e.preventDefault();
-        appKeyHandlers.get('calc')(mapped);
-        return;
-      }
+      if (mapped) { e.preventDefault(); appKeyHandlers.get('calc')(mapped); return; }
     }
 
     if (e.key === 'Escape') {
-      hideContextMenu();
-      closeQuickPanel();
+      hideContextMenu(); closeQuickPanel();
       if (menu.classList.contains('open')) closeStartMenu();
     }
   });
@@ -1492,33 +1324,16 @@
   document.addEventListener('keyup', e => {
     if (isLocked()) return;
     if (e.key === 'Meta' || e.key === 'OS') {
-      if (metaDown) {
-        metaDown = false;
-        e.preventDefault();
-        toggleStartMenu();
-      }
+      if (metaDown) { metaDown = false; e.preventDefault(); toggleStartMenu(); }
     }
   });
 
-  window.addEventListener('blur', () => {
-    metaDown = false;
-    hideContextMenu();
-  });
-  window.addEventListener('resize', () => {
-    hideContextMenu();
-  });
+  window.addEventListener('blur', () => { metaDown = false; hideContextMenu(); });
+  window.addEventListener('resize', () => { hideContextMenu(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateClock(); });
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) updateClock();
-  });
-
-  /* ---------- Init ---------- */
-
-  try {
-    if (localStorage.getItem('fhh-os-theme') === 'light') {
-      document.documentElement.classList.add('light-mode');
-    }
-  } catch (_) {}
+  /* Init */
+  try { if (localStorage.getItem('fhh-os-theme') === 'light') document.documentElement.classList.add('light-mode'); } catch (_) {}
 
   try {
     const savedWall = JSON.parse(localStorage.getItem(WALLPAPER_KEY) || 'null');
@@ -1529,18 +1344,19 @@
   } catch (_) {}
 
   const buildVersion = $('#buildVersion');
-  if (buildVersion) buildVersion.textContent = window.fhhDesktop?.version || '1.0.0';
+  if (buildVersion) buildVersion.textContent = window.fhhDesktop?.version || '1.0.2';
 
+  bindDock();
+  updateDockState();
   updateClock();
   setInterval(updateClock, 30000);
   renderQuickPanel();
 
-  // 首次启动自动打开更新日志
   try {
     if (!localStorage.getItem(CHANGELOG_KEY)) {
       setTimeout(() => {
         if (!openWindows.size && !isLocked()) openApp('changelog');
-      }, 400);
+      }, 450);
     }
   } catch (_) {}
 })();
