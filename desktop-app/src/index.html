@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-src https: http:;">
@@ -9,56 +9,33 @@
 <body>
 <div class="desktop" id="desktop">
 
-  <div class="menubar" id="menubar">
-    <div class="menubar-left">
-      <button class="menubar-logo" id="menubarLogo" title="Launchpad">F</button>
-      <div class="menubar-appname" id="menubarAppName">FHH OS</div>
-      <button class="menubar-item" data-menu="file">文件</button>
-      <button class="menubar-item" data-menu="edit">编辑</button>
-      <button class="menubar-item" data-menu="view">视图</button>
-      <button class="menubar-item" data-menu="window">窗口</button>
-      <button class="menubar-item" data-menu="help">帮助</button>
-    </div>
-    <div class="menubar-right">
-      <button class="menubar-icon" id="menubarWifi" title="Network">⌁</button>
-      <button class="menubar-icon" id="menubarQuick" title="Quick settings">◐</button>
-      <button class="menubar-clock" id="menubarClock" title="Quick settings">09:41</button>
-    </div>
+  <div class="desktop-items" id="desktopItems"></div>
+
+  <div class="desktop-emblem" id="desktopEmblem" title="FHH OS — 单击打开开始菜单，双击打开关于">
+    <div class="emblem-glow"></div>
+    <svg class="emblem-svg" viewBox="0 0 240 240" aria-label="FHH OS Logo">
+      <defs>
+        <linearGradient id="fhhGrad" x1="44" y1="28" x2="196" y2="212" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#bce875"/>
+          <stop offset="0.52" stop-color="#74e3c4"/>
+          <stop offset="1" stop-color="#7cc7ff"/>
+        </linearGradient>
+        <filter id="fhhGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+      <circle class="emblem-orbit" cx="120" cy="120" r="106" stroke="rgba(255,255,255,.12)" stroke-dasharray="3 9"/>
+      <circle cx="120" cy="120" r="88" stroke="rgba(188,232,117,.22)" stroke-width="1.2"/>
+      <path d="M120 26 L198 202 H164 L120 100 L76 202 H42 Z" fill="url(#fhhGrad)" filter="url(#fhhGlow)" opacity=".96"/>
+      <path d="M120 100 L150 174 H90 Z" fill="#0b1119" opacity=".9"/>
+      <path d="M103 134 H137 M120 134 V166" stroke="url(#fhhGrad)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="120" cy="120" r="4.5" fill="#0b1119"/>
+    </svg>
+    <div class="emblem-label"><b>FHH</b><span>OS DESKTOP 1.0.2</span></div>
   </div>
 
-  <main class="workspace">
-    <div class="welcome">
-      <div class="welcome-kicker">YOUR SPACE. YOUR FLOW.</div>
-      <h1>Good to see you<span>.</span></h1>
-      <p>A calmer workspace for the things you do every day.</p>
-    </div>
-
-    <div class="desktop-icons">
-      <button class="desktop-icon" data-app="files"><span class="app-icon icon-files">▧</span><b>File Manager</b></button>
-      <button class="desktop-icon" data-app="notes"><span class="app-icon icon-notes">▤</span><b>FHH Notes</b></button>
-      <button class="desktop-icon" data-app="calc"><span class="app-icon icon-calc">＋</span><b>FHH Calc</b></button>
-      <button class="desktop-icon" data-app="terminal"><span class="app-icon icon-terminal">⌘</span><b>Terminal</b></button>
-      <button class="desktop-icon" data-app="browser"><span class="app-icon icon-browser">◎</span><b>Browser</b></button>
-      <button class="desktop-icon" data-app="settings"><span class="app-icon icon-settings">⚙</span><b>Settings</b></button>
-      <button class="desktop-icon" data-app="changelog"><span class="app-icon icon-changelog">✦</span><b>更新日志</b></button>
-      <button class="desktop-icon" data-app="about"><span class="app-icon icon-about">F</span><b>About FHH OS</b></button>
-    </div>
-
-    <div class="widget-row">
-      <section class="widget focus-widget">
-        <span class="widget-label">FHH / DAILY FOCUS</span>
-        <strong>Make space<br>for better work.</strong>
-        <small>Your tools, together in one desktop.</small>
-        <button class="widget-link-btn" id="widgetChangelogBtn" type="button">查看 1.0.2 更新日志 ↗</button>
-      </section>
-      <section class="widget system-widget">
-        <span class="widget-label">SYSTEM OVERVIEW</span>
-        <div class="system-line"><span>Desktop</span><b>Ready</b></div>
-        <div class="system-line"><span>Workspace</span><b>Local</b></div>
-        <div class="system-line"><span>Build</span><b id="buildVersion">1.0.2</b></div>
-      </section>
-    </div>
-  </main>
+  <div class="desktop-watermark">FHH OS · 1.0.2</div>
 
   <div class="window-layer" id="windowLayer"></div>
 
@@ -66,29 +43,29 @@
     <div class="start-panel">
       <div class="start-heading">
         <div class="brand-icon">F</div>
-        <div><b>FHH OS Launchpad</b><small>所有应用都在这里</small></div>
+        <div><b>FHH OS</b><small>开始菜单 · 所有应用</small></div>
       </div>
       <div class="start-search" id="startSearchBox">
         <span class="start-search-icon">⌕</span>
-        <input id="startSearch" type="text" placeholder="搜索应用..." autocomplete="off" aria-label="Search apps">
+        <input id="startSearch" type="text" placeholder="搜索应用，回车打开..." autocomplete="off" aria-label="Search apps">
       </div>
-      <div class="start-label">APPLICATIONS</div>
+      <div class="start-label">PINNED APPLICATIONS</div>
       <div class="start-apps" id="startApps">
-        <button data-app="files"><span class="launch-icon">▧</span><span class="launch-name">File Manager</span></button>
-        <button data-app="notes"><span class="launch-icon">▤</span><span class="launch-name">FHH Notes</span></button>
-        <button data-app="calc"><span class="launch-icon">＋</span><span class="launch-name">FHH Calc</span></button>
-        <button data-app="terminal"><span class="launch-icon">⌘</span><span class="launch-name">Terminal</span></button>
-        <button data-app="browser"><span class="launch-icon">◎</span><span class="launch-name">Browser</span></button>
-        <button data-app="settings"><span class="launch-icon">⚙</span><span class="launch-name">Settings</span></button>
-        <button data-app="changelog"><span class="launch-icon">✦</span><span class="launch-name">更新日志</span></button>
-        <button data-app="about"><span class="launch-icon">F</span><span class="launch-name">About</span></button>
+        <button data-app="files"><span class="launch-icon icon-files">▧</span><span class="launch-name">文件管理器</span></button>
+        <button data-app="notes"><span class="launch-icon icon-notes">▤</span><span class="launch-name">FHH 笔记</span></button>
+        <button data-app="calc"><span class="launch-icon icon-calc">＋</span><span class="launch-name">计算器</span></button>
+        <button data-app="terminal"><span class="launch-icon icon-terminal">⌘</span><span class="launch-name">终端</span></button>
+        <button data-app="browser"><span class="launch-icon icon-browser">◎</span><span class="launch-name">浏览器</span></button>
+        <button data-app="settings"><span class="launch-icon icon-settings">⚙</span><span class="launch-name">设置</span></button>
+        <button data-app="changelog"><span class="launch-icon icon-changelog">✦</span><span class="launch-name">更新日志</span></button>
+        <button data-app="about"><span class="launch-icon icon-about">F</span><span class="launch-name">关于</span></button>
       </div>
-      <div class="start-no-result" id="startNoResult" hidden>No matching apps</div>
+      <div class="start-no-result" id="startNoResult" hidden>没有匹配的应用</div>
       <div class="start-footer">
         <span>FHHWindows · 1.0.2</span>
         <span class="start-footer-right">
           <span>LOCAL SESSION</span>
-          <button class="start-lock-btn" id="lockButton" type="button" title="Lock session">Lock</button>
+          <button class="start-lock-btn" id="lockButton" type="button" title="锁定会话">锁屏</button>
         </span>
       </div>
     </div>
@@ -98,46 +75,56 @@
     <div class="quick-head">
       <div>
         <b id="quickClock">09:41</b>
-        <small id="quickDate">19/12/2026</small>
+        <small id="quickDate">2026/12/19</small>
       </div>
       <button class="quick-close" id="quickClose" type="button" aria-label="Close quick settings">×</button>
     </div>
     <div class="quick-actions">
-      <button class="quick-action" id="quickThemeToggle" type="button"><span>◐</span><b>Light theme</b></button>
-      <button class="quick-action" id="quickShowDesktop" type="button"><span>▢</span><b>Show desktop</b></button>
-      <button class="quick-action" id="quickOpenTerminal" type="button"><span>⌘</span><b>Terminal</b></button>
-      <button class="quick-action" id="quickLock" type="button"><span>⚿</span><b>Lock</b></button>
+      <button class="quick-action" id="quickThemeToggle" type="button"><span>◐</span><b>浅色主题</b></button>
+      <button class="quick-action" id="quickShowDesktop" type="button"><span>▢</span><b>显示桌面</b></button>
+      <button class="quick-action" id="quickDockToggle" type="button"><span>◎</span><b>图标放大</b></button>
+      <button class="quick-action" id="quickLock" type="button"><span>⚿</span><b>锁定</b></button>
     </div>
     <div class="quick-section">
       <div class="quick-section-title">OPEN WINDOWS</div>
-      <div class="quick-windows" id="quickWindows"><div class="quick-empty">No open windows</div></div>
+      <div class="quick-windows" id="quickWindows"><div class="quick-empty">没有打开的窗口</div></div>
     </div>
     <div class="quick-section">
       <div class="quick-section-title">NOTIFICATIONS</div>
-      <div class="quick-notifications" id="quickNotifications"><div class="quick-empty">No notifications</div></div>
+      <div class="quick-notifications" id="quickNotifications"><div class="quick-empty">暂无通知</div></div>
     </div>
   </div>
 
-  <div class="dock" id="dock">
-    <div class="dock-inner" id="dockInner">
-      <button class="dock-item" data-action="start" data-tip="Launchpad"><span class="dock-icon icon-about">F</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="files" data-tip="File Manager"><span class="dock-icon icon-files">▧</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="notes" data-tip="FHH Notes"><span class="dock-icon icon-notes">▤</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="calc" data-tip="FHH Calc"><span class="dock-icon icon-calc">＋</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="terminal" data-tip="Terminal"><span class="dock-icon icon-terminal">⌘</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="browser" data-tip="Browser"><span class="dock-icon icon-browser">◎</span><span class="dock-dot"></span></button>
-      <div class="dock-separator"></div>
-      <button class="dock-item" data-app="settings" data-tip="Settings"><span class="dock-icon icon-settings">⚙</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="changelog" data-tip="更新日志"><span class="dock-icon icon-changelog">✦</span><span class="dock-dot"></span></button>
-      <button class="dock-item" data-app="about" data-tip="About FHH OS"><span class="dock-icon icon-about">F</span><span class="dock-dot"></span></button>
+  <footer class="taskbar" id="taskbar">
+    <button class="start-button" id="startButton" aria-label="开始">
+      <span class="start-logo">F</span>
+    </button>
+    <div class="taskbar-divider"></div>
+    <div class="taskbar-apps" id="taskbarApps"></div>
+    <div class="taskbar-spacer" id="taskbarSpacer" title="双击显示桌面"></div>
+    <div class="taskbar-tray" id="tray" role="button" tabindex="0" aria-label="快速设置">
+      <span class="tray-icon">⌁</span>
+      <div class="tray-clock"><b id="clock">09:41</b><small id="date">19/12/2026</small></div>
     </div>
-  </div>
+  </footer>
 
   <div class="lock-screen" id="lockScreen" aria-hidden="true">
     <div class="lock-brand"><span class="brand-icon">F</span><b>FHH<span>Windows</span></b></div>
     <div class="lock-clock" id="lockClock">09:41</div>
-    <div class="lock-date" id="lockDate">Friday, 19 December 2026</div>
-    <button class="unlock-button" id="unlockButton" type="button">Click or press Enter to unlock</button>
+    <div class="lock-date" id="lockDate">2026年12月19日</div>
+    <button class="unlock-button" id="unlockButton" type="button">点击或按 Enter 解锁</button>
+  </div>
+
+  <div class="modal-mask" id="inputModal" hidden>
+    <div class="modal-card">
+      <h3 id="inputModalTitle">新建文件夹</h3>
+      <p class="modal-desc" id="inputModalDesc" hidden></p>
+      <input id="inputModalField" class="field" type="text" autocomplete="off">
+      <div class="modal-actions">
+        <button class="small-button" id="inputModalCancel" type="button">取消</button>
+        <button class="small-button primary" id="inputModalOk" type="button">确定</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
