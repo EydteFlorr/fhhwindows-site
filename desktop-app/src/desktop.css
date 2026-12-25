@@ -34,16 +34,16 @@ button, input, textarea { font: inherit; }
   mask-image: linear-gradient(90deg, transparent, #000);
 }
 
-/* 桌面文件区域 */
+/* 桌面文件区 */
 .desktop-items {
   position: absolute;
   z-index: 3;
-  top: 34px; left: 26px;
+  top: 30px; left: 24px;
   display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px;
-  max-width: calc(100% - 360px);
+  max-width: calc(100% - 380px);
 }
 .desktop-item {
-  width: 92px; min-height: 92px; padding: 10px 6px;
+  width: 94px; min-height: 94px; padding: 10px 6px;
   border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
   cursor: pointer; user-select: none;
@@ -59,33 +59,54 @@ button, input, textarea { font: inherit; }
 .desktop-item-icon.file { background: #3c3b4f; color: #e6d6ff; }
 .desktop-item-name { font-size: 11px; text-align: center; line-height: 1.35; word-break: break-word; max-width: 100%; }
 
-/* Arch 风格 FHH 徽标 */
+/* FHH 专属 Arch 风格徽标 */
 .desktop-emblem {
   position: absolute;
   z-index: 2;
-  right: 9%; top: 48%;
-  width: 260px; height: 300px;
+  right: 9%; top: 47%;
+  width: 280px; height: 330px;
   transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   cursor: pointer; user-select: none;
   transition: transform .25s ease, opacity .25s ease, filter .25s ease;
+  perspective: 700px;
 }
-.desktop-emblem:hover { transform: translateY(-50%) scale(1.025); filter: drop-shadow(0 0 26px rgba(188,232,117,.18)); }
+.desktop-emblem:hover { filter: drop-shadow(0 0 28px rgba(188,232,117,.20)); }
 .desktop-emblem.hidden { display: none; }
-.emblem-glow {
-  position: absolute; width: 220px; height: 220px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(188,232,117,.16), rgba(124,199,255,.06) 45%, transparent 70%);
-  filter: blur(16px); animation: emblemBreath 6s ease-in-out infinite;
+.desktop-emblem.is-pulsing .emblem-stage { animation: emblemPulse .55s ease; }
+@keyframes emblemPulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06); }
+  100% { transform: scale(1); }
 }
-.emblem-svg { position: relative; width: 220px; height: 220px; overflow: visible; }
-.emblem-orbit { transform-origin: 120px 120px; animation: emblemSpin 28s linear infinite; }
-.emblem-label { margin-top: 2px; text-align: center; display: grid; gap: 3px; }
-.emblem-label b { font-size: 15px; letter-spacing: 6px; color: #eef5f3; font-weight: 700; }
-.emblem-label span { font: 9px Consolas, monospace; letter-spacing: 2.2px; color: #8fa1ad; }
+.emblem-stage {
+  position: relative;
+  width: 240px; height: 240px;
+  display: grid; place-items: center;
+  transform-style: preserve-3d;
+  transition: transform .15s ease-out;
+}
+.emblem-glow {
+  position: absolute; width: 226px; height: 226px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(188,232,117,.18), rgba(124,199,255,.07) 46%, transparent 72%);
+  filter: blur(16px); animation: emblemBreath 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.emblem-svg { position: relative; width: 236px; height: 254px; overflow: visible; transform: translateY(-6px); }
+.emblem-orbit { transform-origin: 130px 138px; }
+.orbit-a { animation: emblemSpin 32s linear infinite; }
+.orbit-b { animation: emblemSpinReverse 22s linear infinite; }
+.emblem-node { animation: nodeBlink 3.4s ease-in-out infinite; }
+.node-b { animation-delay: 1.2s; }
 @keyframes emblemSpin { to { transform: rotate(360deg); } }
-@keyframes emblemBreath { 0%,100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes emblemSpinReverse { to { transform: rotate(-360deg); } }
+@keyframes emblemBreath { 0%,100% { opacity: .72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes nodeBlink { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+.emblem-label { margin-top: -2px; text-align: center; display: grid; gap: 4px; }
+.emblem-label b { font-size: 16px; letter-spacing: 7px; color: #eef5f3; font-weight: 700; }
+.emblem-label span { font: 9px Consolas, monospace; letter-spacing: 2.2px; color: #8fa1ad; }
 .desktop-watermark {
-  position: absolute; z-index: 1; right: 26px; bottom: 76px;
+  position: absolute; z-index: 1; right: 26px; bottom: 74px;
   font: 9px Consolas, monospace; letter-spacing: 1.2px; color: rgba(255,255,255,.28);
   pointer-events: none; user-select: none;
 }
@@ -108,15 +129,26 @@ button, input, textarea { font: inherit; }
   background: #101a27;
   box-shadow: var(--shadow);
   resize: both;
-  transition: left .22s ease, top .22s ease, width .22s ease, height .22s ease, transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease, box-shadow .2s ease, border-color .2s ease;
+  transition:
+    left .22s cubic-bezier(.2,.8,.2,1),
+    top .22s cubic-bezier(.2,.8,.2,1),
+    width .22s cubic-bezier(.2,.8,.2,1),
+    height .22s cubic-bezier(.2,.8,.2,1),
+    transform .22s cubic-bezier(.2,.8,.2,1),
+    opacity .2s ease,
+    box-shadow .2s ease,
+    border-color .2s ease;
 }
 .app-window.window-enter { animation: windowEnter .22s cubic-bezier(.2,.8,.2,1); }
 @keyframes windowEnter {
   from { opacity: 0; transform: scale(.94) translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.app-window.wide { width: 780px; left: calc(50% - 390px); }
-.app-window.active-window { border-color: rgba(188,232,117,.48); box-shadow: 0 24px 80px #0009, 0 0 0 1px rgba(188,232,117,.18); }
+.app-window.wide { width: 790px; left: calc(50% - 395px); }
+.app-window.active-window {
+  border-color: rgba(188,232,117,.48);
+  box-shadow: 0 24px 80px #0009, 0 0 0 1px rgba(188,232,117,.18);
+}
 .app-window.maximized {
   left: 12px !important; top: 12px !important;
   width: calc(100% - 24px) !important; height: calc(100% - 24px) !important;
@@ -152,8 +184,8 @@ button, input, textarea { font: inherit; }
 .window-content p { font-size: 12px; color: #91a0ad; line-height: 1.7; }
 .muted { color: #8e9eaa; }
 
-/* 应用图标配色 */
-.app-icon, .launch-icon, .taskbar-icon, .icon-box {
+/* 图标颜色 */
+.app-icon, .launch-icon, .taskbar-icon {
   display: grid; place-items: center;
 }
 .icon-files { background: #294252; color: #b9e5ee; }
@@ -166,7 +198,7 @@ button, input, textarea { font: inherit; }
 .icon-about { background: #bce875; color: #14200e; font-weight: 900; }
 .icon-fileeditor { background: #334155; color: #dbeafe; }
 
-/* Windows 风格任务栏（图标支持 macOS Dock 式联动放大） */
+/* Windows 风格任务栏 + Dock 式图标联动放大 */
 .taskbar {
   position: absolute; z-index: 60; bottom: 0; left: 0; right: 0;
   height: 58px; display: flex; align-items: center;
@@ -340,6 +372,37 @@ button, input, textarea { font: inherit; }
 .quick-notice small { flex: none; font: 8px Consolas, monospace; color: #7d8d9a; }
 .quick-empty { padding: 10px; text-align: center; color: #7c8c99; font-size: 10px; border: 1px dashed rgba(255,255,255,.10); border-radius: 7px; }
 
+/* 任务切换器 */
+.task-switcher {
+  position: absolute; inset: 0; z-index: 95;
+  display: grid; place-items: center;
+  background: rgba(4, 8, 14, .48); backdrop-filter: blur(14px);
+}
+.task-switcher-panel {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+  max-width: min(820px, 90vw); max-height: 78vh; overflow: auto;
+  padding: 18px; border-radius: 18px;
+  background: rgba(14, 24, 36, .90);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 28px 80px rgba(0,0,0,.6);
+}
+.task-card {
+  width: 144px; min-height: 112px; padding: 12px 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+  border-radius: 13px; border: 1px solid rgba(255,255,255,.10);
+  background: #142231; color: var(--ink); cursor: pointer; text-align: center;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.task-card:hover { transform: translateY(-2px); background: #192c3d; }
+.task-card.selected { border-color: var(--accent); background: #1b3040; box-shadow: 0 0 0 1px rgba(188,232,117,.5), 0 0 22px rgba(188,232,117,.16); }
+.task-card-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; font-size: 21px; }
+.task-card-name { font-size: 11px; font-weight: 600; word-break: break-word; }
+.task-card-state { font: 8px Consolas, monospace; color: #8193a0; }
+.task-switcher-hint {
+  width: 100%; text-align: center; margin-top: 4px;
+  font: 9px Consolas, monospace; color: #7f919e; letter-spacing: 1px;
+}
+
 /* 应用内部 */
 .notes-editor {
   width: 100%; min-height: 240px; resize: vertical;
@@ -356,6 +419,8 @@ button, input, textarea { font: inherit; }
 .small-button:hover { border-color: var(--accent); color: var(--accent); }
 .small-button.primary { background: var(--accent); color: #17200e; border-color: transparent; font-weight: 700; }
 .small-button.primary:hover { filter: brightness(1.05); color: #17200e; }
+.small-button.danger { color: #ff9c9c; }
+.small-button.danger:hover { border-color: #ff8d8d; color: #ff8d8d; }
 .note-status { font-size: 10px; color: #8c9ca8; margin-top: 9px; }
 .calc-shell { max-width: 330px; margin: auto; }
 .calc-display { padding: 20px 14px; text-align: right; font-size: 37px; letter-spacing: -1px; background: #0b131d; border-radius: 9px; margin-bottom: 10px; overflow: hidden; }
@@ -446,7 +511,7 @@ button, input, textarea { font: inherit; }
 
 /* 右键菜单 */
 .context-menu {
-  position: fixed; z-index: 95; min-width: 210px; max-width: 290px;
+  position: fixed; z-index: 120; min-width: 210px; max-width: 290px;
   max-height: calc(100vh - 16px); overflow: auto; padding: 6px;
   border: 1px solid rgba(255,255,255,.16); border-radius: 10px;
   background: #101a27f5; backdrop-filter: blur(22px);
@@ -470,7 +535,7 @@ button, input, textarea { font: inherit; }
 
 /* 锁屏 */
 .lock-screen {
-  position: fixed; inset: 0; z-index: 110;
+  position: fixed; inset: 0; z-index: 130;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   padding: 24px; text-align: center; color: #edf3f6;
   background: radial-gradient(circle at 50% 38%, #203d47 0, #0b1119 62%, #070b11 100%);
@@ -485,9 +550,9 @@ button, input, textarea { font: inherit; }
 .unlock-button { border: 1px solid rgba(255,255,255,.20); background: #172433cc; color: #eaf0f2; border-radius: 8px; padding: 10px 16px; font-size: 11px; cursor: pointer; }
 .unlock-button:hover { border-color: var(--accent); color: var(--accent); }
 
-/* Modal */
+/* 对话框 */
 .modal-mask {
-  position: fixed; inset: 0; z-index: 100;
+  position: fixed; inset: 0; z-index: 125;
   display: grid; place-items: center; padding: 20px;
   background: rgba(3, 7, 12, .58); backdrop-filter: blur(10px);
 }
@@ -503,7 +568,7 @@ button, input, textarea { font: inherit; }
 
 /* Toast */
 .toast {
-  position: absolute; z-index: 105; bottom: 76px; left: 50%;
+  position: absolute; z-index: 140; bottom: 76px; left: 50%;
   transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
   background: #172638; border: 1px solid rgba(255,255,255,.16);
   border-radius: 9px; padding: 10px 16px; color: #eaf0f2; font-size: 11px;
@@ -548,7 +613,7 @@ button, input, textarea { font: inherit; }
 .light-mode .files-breadcrumb button { color: #40515c; }
 .light-mode .changelog-list li { background: #eef4f6; border-color: rgba(20,35,50,.10); }
 .light-mode .changelog-list span { color: #52616c; }
-.light-mode .quick-panel, .light-mode .context-menu { background: #f4f7f8; color: #17232c; border-color: rgba(20,35,50,.14); box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+.light-mode .quick-panel, .light-mode .context-menu, .light-mode .task-switcher-panel { background: #f4f7f8; color: #17232c; border-color: rgba(20,35,50,.14); box-shadow: 0 20px 60px rgba(0,0,0,.15); }
 .light-mode .quick-head small, .light-mode .quick-section-title { color: #5d6d78; }
 .light-mode .quick-action, .light-mode .quick-window-row { background: #e7eef2; color: #17232c; border-color: rgba(20,35,50,.10); }
 .light-mode .quick-action:hover, .light-mode .quick-window-row:hover { background: #dce7ed; }
@@ -566,6 +631,11 @@ button, input, textarea { font: inherit; }
 .light-mode .modal-desc { color: #52616c; }
 .light-mode .wallpaper-option { color: #17232c; border-color: #ccd7dd; }
 .light-mode .wallpaper-file { color: #52616c; }
+.light-mode .task-card { background: #e7eef2; color: #17232c; border-color: rgba(20,35,50,.10); }
+.light-mode .task-card.selected { background: #d9e8ef; border-color: rgba(80,120,30,.45); }
+.light-mode .task-switcher-hint { color: #5d6d78; }
+.light-mode .desktop-emblem .emblem-label b { color: #17232c; }
+.light-mode .desktop-emblem .emblem-label span { color: #52616c; }
 
 @media (max-width: 860px) {
   .desktop-emblem { right: 2%; transform: translateY(-50%) scale(.78); }
@@ -580,4 +650,72 @@ button, input, textarea { font: inherit; }
   .files-layout { grid-template-columns: 1fr; }
   .files-sidebar { flex-direction: row; flex-wrap: wrap; }
   .desktop-emblem { display: none; }
+  .task-card { width: 116px; }
+}
+/* 1.0.3 additions */
+.icon-game { background: #3f3340; color: #ffd166; }
+
+.flappy-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+}
+.flappy-hud {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #9fb0bc;
+}
+.flappy-hud b { color: var(--accent); }
+.flappy-canvas-wrap {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+}
+.flappy-canvas {
+  width: min(100%, 520px);
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: #0b131d;
+  box-shadow: inset 0 0 40px rgba(0,0,0,.35);
+  cursor: pointer;
+}
+.flappy-tip { font-size: 10px; color: #7f919e; }
+
+/* FHH OS Desktop 1.0.4 — restrained interaction polish */
+.app-window {
+  box-shadow: 0 24px 72px rgba(0,0,0,.34), 0 2px 10px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.055);
+}
+.taskbar-app, .small-button, .quick-action, .start-apps button {
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.taskbar-app:focus-visible, .small-button:focus-visible, .quick-action:focus-visible,
+.start-apps button:focus-visible, .focus-presets button:focus-visible {
+  outline: 2px solid var(--accent, #b9e46a);
+  outline-offset: 3px;
+}
+.icon-focus { background: linear-gradient(145deg,#34483d,#20352f); color: #c8f08b; }
+.focus-shell { min-height: 100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:18px 12px 12px; text-align:center; }
+.focus-kicker { color:var(--muted,#93a0ad); font:10px var(--mono,monospace); letter-spacing:.16em; }
+.focus-ring { --focus-progress:0deg; width:220px; height:220px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(from -90deg, var(--accent,#b9e46a) var(--focus-progress), rgba(150,170,185,.16) 0); box-shadow:0 0 34px rgba(185,228,106,.09); transition:background .25s ease; }
+.focus-ring-inner { width:198px; height:198px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.055),transparent 62%),var(--panel,#111925); border:1px solid rgba(255,255,255,.07); }
+.focus-time { color:var(--ink,#edf2f6); font:600 48px/1 var(--display, sans-serif); letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
+.focus-state { color:var(--muted,#93a0ad); font-size:12px; }
+.focus-actions { display:flex; gap:10px; justify-content:center; }
+.focus-actions .small-button { min-width:104px; }
+.focus-caption { max-width:330px; margin:0; color:var(--muted,#93a0ad); font-size:11px; }
+.focus-presets { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.focus-presets button { border:1px solid var(--line,rgba(220,232,244,.13)); border-radius:999px; padding:7px 13px; color:var(--muted,#93a0ad); background:rgba(255,255,255,.025); cursor:pointer; font:11px var(--sans,sans-serif); }
+.focus-presets button:hover, .focus-presets button.active { color:var(--ink,#edf2f6); border-color:rgba(185,228,106,.48); background:rgba(185,228,106,.10); }
+.light-mode .focus-ring-inner { background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.9),transparent 62%),var(--panel,#f4f7f8); border-color:rgba(20,35,50,.10); }
+.light-mode .focus-time { color:#17232c; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }

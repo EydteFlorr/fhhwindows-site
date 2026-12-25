@@ -9,7 +9,7 @@ on:
       tag:
         description: "Release tag (e.g. v1.0.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.0.4"
 
 permissions:
   contents: write
@@ -25,6 +25,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          $package = Get-Content desktop-app/package.json -Raw | ConvertFrom-Json
+          $expectedTag = "v$($package.version)"
+          $actualTag = "${{ github.event.inputs.tag || github.ref_name }}"
+          if ($actualTag -ne $expectedTag) {
+            throw "Release tag '$actualTag' does not match package version '$expectedTag'."
+          }
+          Write-Host "Validated release tag: $actualTag"
 
       - name: Install dependencies
         working-directory: desktop-app

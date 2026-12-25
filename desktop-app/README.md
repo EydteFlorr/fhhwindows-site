@@ -1,52 +1,43 @@
-# FHH OS Desktop
+# FHH OS Desktop 1.0.4
 
-FHH OS Desktop is an Electron-based Windows desktop workspace that brings the FHH desktop concept into a standalone application.
+FHH OS Desktop is an Electron-based desktop workspace for Windows 10/11, developed by FHHWindows. It runs as a normal Windows application; it is not a bootable operating system or a Windows replacement.
 
-## Included in this first desktop build
+## Features
 
-- Desktop workspace, app icons, Start menu and taskbar
-- Movable application windows with minimize and close controls
-- FHH Notes with local autosave
-- FHH Calc with basic arithmetic
-- FHH Terminal with a safe, simulated command allow-list (not a real shell)
-- File Manager-style workspace overview (does not browse private Windows files)
-- Settings with dark/light appearance
-- About / build information
+- Desktop workspace, Start menu, taskbar and movable application windows
+- Notes with local autosave and a calculator
+- FHH Focus timer with 15-, 25- and 45-minute sessions
+- Simulated Terminal with a limited command allow-list (not a real shell)
+- Virtual File Manager (does not browse personal Windows files)
+- Browser panel, themes, wallpaper settings and local preferences
+- Flappy mini-game and changelog
 
-This is a desktop environment application that runs on Windows. It is not a replacement for Windows, a bootable operating system, or a virtual machine. The File Manager is currently a workspace overview and does not access the user's real filesystem.
+## Requirements
 
-## Requirements to build on Windows 10/11
+- Windows 10/11
+- Node.js LTS and npm
 
-1. Install Node.js LTS from https://nodejs.org/.
-2. Open this `desktop-app` folder in a terminal (PowerShell is fine).
-3. Install dependencies:
+## Run locally
 
-   ```powershell
-   npm install
-   ```
+```powershell
+npm install
+npm start
+```
 
-4. Run the app during development:
+## Build Windows installer and portable executable
 
-   ```powershell
-   npm start
-   ```
+```powershell
+npm run dist:win
+```
 
-5. Build both Windows distributables:
+Output is written to `release/`. The GitHub Actions workflow copies the generated files to stable release asset names: `FHH-OS-Desktop-Setup.exe` and `FHH-OS-Desktop-Portable.exe`.
 
-   ```powershell
-   npm run dist:win
-   ```
+## Versioning and release
 
-6. Find the output in `release/`:
-   - `FHH-OS-Desktop-1.0.0-x64.exe` — NSIS installer
-   - `FHH-OS-Desktop-1.0.0-Portable.exe` — portable executable
+The package version is `1.0.4`; the matching Git tag is `v1.0.4`. The workflow checks that these match before packaging. Before pushing a tag, verify it does not already exist. After the workflow succeeds, test both EXE assets from the GitHub Releases page.
 
-The exact architecture suffix may differ. The first build is unsigned, so Windows SmartScreen may show an unknown-publisher warning. Do not bypass warnings for software you do not trust; only test builds you created yourself.
+## Data and security
 
-## Publishing downloads
+Notes, virtual files and preferences are stored locally in the app's renderer storage. Back up important content before clearing app data. The Terminal is simulated and must never execute operating-system commands. The File Manager is virtual and does not access the real Windows filesystem. Electron uses context isolation, disabled Node integration and sandboxing. The embedded browser can display external websites; only visit pages you trust.
 
-The repository includes `.github/workflows/release-windows.yml`. After the source has been pushed to GitHub, create and push a version tag such as `v1.0.0`. GitHub Actions will build the Windows installer and portable EXE on a Windows runner and publish both as assets in a GitHub Release. The website Downloads buttons point to the stable asset names used by that workflow.
-
-## Security notes
-
-The renderer uses context isolation, no Node integration, a restrictive Content Security Policy, and a minimal preload bridge. The terminal is simulated and never runs operating-system commands. The file manager is currently a sample workspace view, not a real file browser.
+Windows builds may be unsigned and may trigger SmartScreen's unknown-publisher warning.

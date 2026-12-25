@@ -4,7 +4,7 @@ const path = require('node:path');
 app.on('web-contents-created', (_, contents) => {
   if (contents.getType() === 'webview') {
     contents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith('http://') || url.startsWith('https://')) {
+      if (url.startsWith('https://')) {
         contents.loadURL(url);
       }
       return { action: 'deny' };
@@ -25,7 +25,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       webviewTag: true
     }
   });
