@@ -1,68 +1,49 @@
 # FHHWindows
 
-**Software, systems, and ideas.**
+**FHH OS Desktop 1.0.5 — A focused productivity workspace for Windows.**
 
-FHHWindows is an independent software and systems studio based in Shanghai, China. This repository contains the public website, browser-based experiments, and FHH OS Desktop for Windows.
+FHHWindows builds calm, practical desktop software. FHH OS Desktop is not a replacement for Windows; it is a focused layer for planning work, finding information and managing a personal workspace.
 
-> **Current desktop release source:** 1.0.4. A version is considered publicly released only after its GitHub Actions build succeeds and both Windows assets are verified on the Releases page.
+## What is included
 
-## Projects
+- **FHH Workspace** — a daily overview of open tasks, completed work and note length, with direct actions.
+- **FHH Search** — local search across saved tasks, quick notes and the virtual file workspace. Search queries remain on the device.
+- **FHH Tasks** — lightweight task capture and completion tracking.
+- **FHH Focus** — timed focus and break sessions.
+- **FHH Control Center** — centralized theme, desktop emblem and taskbar preferences.
+- **Local files and notes** — virtual workspace and quick notes stored locally.
+- **Web shortcuts** — opens trusted HTTP/HTTPS destinations in the user's Windows default browser. No embedded webview.
 
-- **FHH OS Desktop** — an Electron desktop workspace for Windows with a launcher, window manager, Notes, Calc, Focus timer, simulated Terminal, virtual File Manager, browser panel, settings and a small built-in game.
-- **FHH Lab** — browser-based experiments that run locally in a modern browser.
-- **FHH Website** — the public company and product site, designed as a static GitHub Pages project.
+## Design principles
 
-## Repository structure
+1. Useful before decorative: each main app should solve a recognizable workflow problem.
+2. Calm by default: a small number of clear entry points and restrained motion.
+3. Local-first: tasks, notes, settings and virtual files stay in local application storage.
+4. Safe boundaries: external websites open in the system browser; renderer code does not receive Node.js access.
+
+## Project structure
 
 ```text
 FHHWindows_Git/
 ├── .github/workflows/release-windows.yml
-├── .idea/                         # local PyCharm settings; ignored by Git
 ├── assets/
-│   ├── app.js
-│   └── styles.css
 ├── desktop-app/
 │   ├── package.json
-│   ├── README.md
 │   └── src/
-│       ├── desktop.js
-│       ├── desktop.css
 │       ├── index.html
+│       ├── desktop.css
+│       ├── desktop.js
 │       ├── main.js
 │       └── preload.js
-├── .gitignore
-├── DEPLOYMENT-CHECKLIST.md
 ├── index.html
-├── PUBLISHING-TO-GITHUB.md
-└── README.md
+├── README.md
+├── DEPLOYMENT-CHECKLIST.md
+└── PUBLISHING-TO-GITHUB.md
 ```
 
-The `.git` directory is created by Git when you clone the repository. It is intentionally not included in downloadable source bundles. Never delete it when updating an existing local clone.
+## Run locally
 
-## Website
-
-The website is static HTML, CSS and JavaScript and is hosted with GitHub Pages. It does not require a backend, database, Python, or Flask. Open `index.html` in a browser for a local preview. The website loads its styles and scripts from `assets/`.
-
-## FHH OS Desktop 1.0.4
-
-FHH OS Desktop is an Electron application that runs on Windows 10/11. It is not a bootable operating system, a virtual machine, or a replacement for Windows.
-
-### Included applications
-
-- Desktop workspace, Start menu, taskbar and movable windows
-- Notes with local autosave
-- Calculator
-- Focus timer with 15, 25 and 45 minute sessions
-- Simulated Terminal with an allow-listed command set; it does not run Windows shell commands
-- Virtual File Manager; it does not browse the user's real Windows filesystem
-- Browser panel, settings, themes, changelog and About screen
-- Flappy mini-game
-
-The virtual workspace and preferences are stored locally in the Electron app's local storage. Back up important content before clearing application data or uninstalling.
-
-### Run from source
-
-Requirements: Windows 10/11 and Node.js LTS.
+Requirements: Node.js LTS and npm.
 
 ```powershell
 cd desktop-app
@@ -70,32 +51,26 @@ npm install
 npm start
 ```
 
-### Build Windows packages
+Build Windows installer and portable package:
 
 ```powershell
 npm run dist:win
 ```
 
-The installer and portable executable are written to `desktop-app/release/`. See [`desktop-app/README.md`](desktop-app/README.md).
+## Keyboard shortcuts
 
-## Releases
+- `Ctrl + K` — open FHH Search.
+- `Ctrl + Alt + W` — open FHH Workspace.
+- `Ctrl + Alt + Shift + C` — open Control Center.
 
-Official downloads are distributed from [FHHWindows GitHub Releases](https://github.com/EydteFlorr/fhhwindows-site/releases). The website links target the latest release assets. A new desktop version is built by pushing a matching tag (for example `v1.0.4`). GitHub Actions verifies that the tag matches `desktop-app/package.json` before building.
+## Release
 
-Do not create or push `v1.0.4` if that tag already exists. Verify the release assets and test both EXE files before announcing the release.
+Push source to `main`, then create and push a version tag such as `v1.0.5`. GitHub Actions builds Windows installer and portable executables and attaches them to a GitHub Release. Review `.github/workflows/release-windows.yml` before publishing.
 
-## Security and product boundaries
+## Privacy and limitations
 
-- The Terminal is a simulator and must not evaluate user input or execute shell commands.
-- The File Manager uses a virtual workspace and does not access personal Windows files.
-- Electron renderer Node.js integration is disabled; context isolation and sandboxing are enabled.
-- The browser panel displays external web pages. Do not enter sensitive credentials into untrusted sites.
-- Builds may be unsigned, so Windows SmartScreen may show an unknown-publisher warning. Only install files from the official repository Releases page.
+FHH OS Desktop 1.0.5 stores its workspace data locally. It does not sync between devices, provide cloud backup, or index arbitrary Windows folders. FHH Search indexes only tasks, quick notes and files created inside its virtual workspace.
 
-## Contact
+## License
 
-Product feedback and collaboration: **huangjingxuan360@126.com**
-
----
-
-© FHHWindows. All rights reserved.
+Unless a separate license file says otherwise, this repository is distributed without an open-source license.

@@ -6,7 +6,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const uid = () => 'id-' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 
-  const CHANGELOG_KEY = 'fhh-os-changelog-1.0.4-r1';
+  const CHANGELOG_KEY = 'fhh-os-changelog-1.0.5-r1';
   const WALLPAPER_KEY = 'fhh-os-wallpaper';
   const VFS_KEY = 'fhh-os-vfs-v2';
   const SETTINGS_KEY = 'fhh-os-settings-v1';
@@ -20,10 +20,10 @@
     mono: 'linear-gradient(135deg,#101317,#1b2028)'
   };
 
-  const symbols = { files:'▧', notes:'▤', calc:'＋', focus:'◷', terminal:'⌘', browser:'◎', flappy:'▶', settings:'⚙', changelog:'✦', about:'F', fileeditor:'✎' };
-  const names = { files:'文件管理器', notes:'FHH 笔记', calc:'计算器', focus:'专注计时器', terminal:'终端', browser:'浏览器', flappy:'Flappy 小鸟', settings:'设置', changelog:'更新日志', about:'关于 FHH OS', fileeditor:'文本编辑器' };
-  const iconClass = { files:'icon-files', notes:'icon-notes', calc:'icon-calc', focus:'icon-focus', terminal:'icon-terminal', browser:'icon-browser', flappy:'icon-game', settings:'icon-settings', changelog:'icon-changelog', about:'icon-about', fileeditor:'icon-fileeditor' };
-  const PINNED = ['files','notes','calc','focus','terminal','browser','flappy','settings','changelog','about'];
+  const symbols = { workspace:'⌂', search:'⌕', control:'◈', files:'▧', notes:'▤', calc:'＋', terminal:'⌘', browser:'↗', flappy:'✦', settings:'⚙', changelog:'✦', about:'F', fileeditor:'✎', tasks:'✓', focus:'◷' };
+  const names = { workspace:'FHH Workspace', search:'FHH Search', control:'FHH Control Center', files:'文件工作区', notes:'快速笔记', calc:'计算器', terminal:'终端', browser:'网页快捷入口', flappy:'Flappy 小鸟', settings:'高级设置', changelog:'更新日志', about:'关于 FHH OS', fileeditor:'文本编辑器', tasks:'FHH Tasks', focus:'FHH Focus' };
+  const iconClass = { workspace:'icon-workspace', search:'icon-search', control:'icon-control', files:'icon-files', notes:'icon-notes', calc:'icon-calc', terminal:'icon-terminal', browser:'icon-browser', flappy:'icon-game', settings:'icon-settings', changelog:'icon-changelog', about:'icon-about', fileeditor:'icon-fileeditor', tasks:'icon-tasks', focus:'icon-focus' };
+  const PINNED = ['workspace','search','tasks','focus','control'];
 
   const openWindows = new Map();
   const appKeyHandlers = new Map();
@@ -42,8 +42,6 @@
   let calcStored = null;
   let calcOp = null;
   let calcFresh = false;
-
-  const focusTimer = { remaining: 25 * 60, endsAt: 0, interval: null, running: false };
 
   let settings = { dockMagnify: true, showEmblem: true };
   let vfs = null;
@@ -157,7 +155,7 @@
               id: uid(),
               name: '欢迎使用 FHH OS.txt',
               type: 'file',
-              content: '欢迎使用 FHH OS Desktop 1.0.4!\n\n· 桌面空白处右键可新建文件夹或 TXT 文档\n· 双击 TXT 文件用文本编辑器打开并自动保存\n· 底部任务栏图标支持 Dock 式邻近放大\n· 文件管理器支持虚拟目录、回收站、重命名和新建\n· Ctrl + Alt + ←/→ 可把当前窗口贴靠到左右半屏\n· Ctrl + Alt + Tab 或 Alt + ` 打开窗口切换器\n'
+              content: '欢迎使用 FHH OS Desktop 1.0.5!\n\n· 桌面空白处右键可新建文件夹或 TXT 文档\n· 双击 TXT 文件用文本编辑器打开并自动保存\n· 底部任务栏图标支持 Dock 式邻近放大\n· 文件管理器支持虚拟目录、回收站、重命名和新建\n· Ctrl + Alt + ←/→ 可把当前窗口贴靠到左右半屏\n· Ctrl + Alt + Tab 或 Alt + ` 打开窗口切换器\n'
             }
           ]
         },
@@ -495,9 +493,9 @@
   }
 
   function closeApp(id) {
-    if (id === 'focus') pauseFocusTimer();
     const win = openWindows.get(id);
     if (win) {
+      win.dispatchEvent(new Event('fhh-close'));
       win.remove();
       openWindows.delete(id);
       minimizedByShowDesktop.delete(id);
@@ -770,23 +768,42 @@
 
   /* ---------- app content ---------- */
   function appContent(id) {
+    if (id === 'workspace') {
+      return `<div class="workspace-app"><div class="workspace-hero"><div><span class="product-kicker">FHH WORKSPACE / YOUR DAY, IN ONE PLACE</span><h2>把注意力留给真正重要的事。</h2><p>一个安静、清晰的工作台。计划、查找、专注，然后继续前进。</p></div><div class="workspace-date" id="workspaceDate">TODAY</div></div>
+        <div class="workspace-stats" id="workspaceStats"><div><small>待完成</small><b>—</b></div><div><small>已完成</small><b>—</b></div><div><small>笔记字数</small><b>—</b></div></div>
+        <div class="workspace-section-head"><div><b>快速开始</b><small>把常用动作放在触手可及的地方</small></div></div>
+        <div class="workspace-actions"><button data-workspace-open="tasks"><span>✓</span><b>整理任务</b><small>明确下一步行动</small></button><button data-workspace-open="search"><span>⌕</span><b>搜索工作区</b><small>找回任务、笔记和文件</small></button><button data-workspace-open="focus"><span>◷</span><b>开始专注</b><small>为重要工作留出时间</small></button><button data-workspace-open="files"><span>▧</span><b>打开文件区</b><small>管理本地工作资料</small></button></div>
+        <div class="workspace-bottom"><div class="workspace-note-card"><span class="product-kicker">A SMALL REMINDER</span><b>一次只推进一件重要的事。</b><small>把任务拆小，给它一个明确的下一步。</small></div><div class="workspace-note-card"><span class="product-kicker">YOUR SPACE</span><b>你的数据保存在本机。</b><small>任务、笔记和虚拟文件默认不会上传到云端。</small></div></div></div>`;
+    }
+    if (id === 'search') {
+      return `<div class="search-app"><div class="product-kicker">FHH SEARCH / FIND YOUR WORK</div><h2>你要找的内容，在这里。</h2><p>搜索任务、快速笔记和 FHH 虚拟文件工作区。</p><div class="unified-search"><span>⌕</span><input id="unifiedSearchInput" type="search" placeholder="输入关键词，例如：网站、报告、下周计划…" autocomplete="off"><kbd>ENTER</kbd></div><div class="search-filters"><span>搜索范围</span><b>任务</b><b>笔记</b><b>文件</b></div><div class="search-results" id="unifiedSearchResults"><div class="search-empty"><b>开始输入关键词</b><small>结果只来自本地保存的数据，不会发送到网络。</small></div></div><div class="search-foot">LOCAL SEARCH · PRIVATE BY DEFAULT</div></div>`;
+    }
+    if (id === 'control') {
+      return `<div class="control-app"><div class="product-kicker">FHH CONTROL CENTER / PREFERENCES</div><h2>让工作空间适合你。</h2><p>把常用外观和桌面行为集中在一个地方。</p>
+        <div class="control-group"><div class="control-group-title">外观</div><div class="control-setting"><div><b>浅色主题</b><small>切换明亮或深色工作环境</small></div><input class="switch" type="checkbox" id="controlThemeSwitch"></div><div class="control-setting"><div><b>显示桌面徽标</b><small>保留或隐藏桌面中央品牌标识</small></div><input class="switch" type="checkbox" id="controlEmblemSwitch"></div></div>
+        <div class="control-group"><div class="control-group-title">交互</div><div class="control-setting"><div><b>任务栏动态放大</b><small>鼠标靠近时轻微放大图标</small></div><input class="switch" type="checkbox" id="controlDockSwitch"></div><div class="control-setting"><div><b>窗口管理</b><small>快速排列当前打开的窗口</small></div><button class="small-button" id="controlCascade" type="button">整理窗口</button></div></div>
+        <div class="control-group"><div class="control-group-title">快捷操作</div><div class="control-shortcuts"><button type="button" data-control-open="settings">更多外观设置 <span>↗</span></button><button type="button" data-control-open="files">打开文件工作区 <span>↗</span></button><button type="button" data-control-open="about">关于 FHH OS <span>↗</span></button></div></div>
+        <div class="control-foot">本地偏好设置 · 修改立即生效</div></div>`;
+    }
+    if (id === 'tasks') {
+      return `<div class="product-app-head"><div><span class="product-kicker">FHH WORKSPACE / PLAN</span><h2>把重要的事，一件件完成。</h2><p>轻量任务清单，自动保存在这台设备上。</p></div><div class="product-app-mark">✓</div></div>
+        <form class="task-entry" id="taskForm"><input class="field" id="taskInput" maxlength="100" placeholder="添加一个具体、可完成的任务…" autocomplete="off"><button class="small-button primary" type="submit">添加任务</button></form>
+        <div class="task-summary" id="taskSummary"></div><div class="task-list" id="taskList" aria-live="polite"></div>
+        <div class="task-foot"><span>LOCAL ONLY · 自动保存</span><button class="small-button" id="clearCompletedTasks" type="button">清除已完成</button></div>`;
+    }
+    if (id === 'focus') {
+      return `<div class="focus-app"><div class="product-kicker">FHH WORKSPACE / FOCUS</div><h2>专注当下。</h2><p>给重要的事情留出一段不被打扰的时间。</p>
+        <div class="focus-presets"><button type="button" data-minutes="25" class="active">专注 · 25 分钟</button><button type="button" data-minutes="50">深度 · 50 分钟</button><button type="button" data-minutes="5">休息 · 5 分钟</button></div>
+        <div class="focus-ring" id="focusRing"><div><strong id="focusTime">25:00</strong><span id="focusState">READY WHEN YOU ARE</span></div></div>
+        <div class="focus-controls"><button class="small-button primary" id="focusStart" type="button">开始专注</button><button class="small-button" id="focusReset" type="button">重置</button></div>
+        <div class="focus-foot">离开窗口不会丢失计时进度 · 本地运行</div></div>`;
+    }
     if (id === 'notes') {
       return `<h2>记录你的想法。</h2>
         <p>笔记会自动保存在本机。</p>
         <div class="app-toolbar"><span class="muted" id="noteCount">0 字</span><button class="small-button" id="clearNotes">清空笔记</button></div>
         <textarea class="notes-editor" id="notesEditor" placeholder="开始写作..."></textarea>
         <div class="note-status" id="noteStatus">已保存到本地</div>`;
-    }
-    if (id === 'focus') {
-      return `<div class="focus-shell">
-        <div class="focus-kicker">FHH WORKSPACE / FOCUS SESSION</div>
-        <div class="focus-ring" id="focusRing" style="--focus-progress: 0deg">
-          <div class="focus-ring-inner"><span class="focus-time" id="focusTime">25:00</span><span class="focus-state" id="focusState">准备开始</span></div>
-        </div>
-        <div class="focus-actions"><button class="small-button primary" id="focusStart" type="button">开始专注</button><button class="small-button" id="focusReset" type="button">重置</button></div>
-        <p class="focus-caption">一段时间只做一件事。关闭窗口会自动暂停计时。</p>
-        <div class="focus-presets"><button type="button" data-focus-minutes="15">15 分钟</button><button class="active" type="button" data-focus-minutes="25">25 分钟</button><button type="button" data-focus-minutes="45">45 分钟</button></div>
-      </div>`;
     }
     if (id === 'calc') {
       const keys = [
@@ -801,24 +818,18 @@
     if (id === 'terminal') {
       return `<h2>命令工作区</h2>
         <p>安全的内置命令模拟器，不会执行真实的 Windows 命令。支持虚拟文件系统命令。</p>
-        <div class="terminal-box" id="terminalOutput"><div>FHH Terminal 1.0.4</div><div>输入 <b>help</b> 查看可用命令。</div></div>
+        <div class="terminal-box" id="terminalOutput"><div>FHH Terminal · simulated</div><div>输入 <b>help</b> 查看可用命令。</div></div>
         <form class="terminal-form" id="terminalForm"><input class="field" id="terminalInput" autocomplete="off" placeholder="输入命令..."><button class="small-button">运行</button></form>`;
     }
     if (id === 'browser') {
-      return `<div class="browser-shell">
-        <div class="browser-bar">
-          <button class="browser-btn" id="browserBack" type="button">◀</button>
-          <button class="browser-btn" id="browserForward" type="button">▶</button>
-          <button class="browser-btn" id="browserReload" type="button">↻</button>
-          <button class="browser-btn" id="browserHome" type="button">⌂</button>
-          <input id="browserUrl" type="text" placeholder="输入网址或搜索..." autocomplete="off">
-          <button class="browser-btn" id="browserGo" type="button">前往</button>
-        </div>
-        <div class="browser-view-wrap">
-          <webview id="browserView" src="https://www.bing.com" allowpopups></webview>
-        </div>
-        <div class="note-status" id="browserStatus">就绪</div>
-      </div>`;
+      return `<div class="webhub-app"><div class="product-kicker">FHH WEB SHORTCUTS / OPEN IN YOUR BROWSER</div><h2>网页，交给专业浏览器。</h2><p>FHH OS 不再嵌入不稳定的网页容器。选择一个常用服务，将由 Windows 默认浏览器打开。</p><div class="webhub-grid">
+        <button type="button" data-external-url="https://www.google.com"><b>G</b><span>Google</span><small>Search the web</small></button>
+        <button type="button" data-external-url="https://github.com"><b>GH</b><span>GitHub</span><small>Build & collaborate</small></button>
+        <button type="button" data-external-url="https://www.wikipedia.org"><b>W</b><span>Wikipedia</span><small>Knowledge</small></button>
+        <button type="button" data-external-url="https://developer.mozilla.org"><b>MDN</b><span>MDN</span><small>Web documentation</small></button>
+        <button type="button" data-external-url="https://www.youtube.com"><b>▶</b><span>YouTube</span><small>Watch & learn</small></button>
+        <button type="button" data-external-url="https://chatgpt.com"><b>AI</b><span>ChatGPT</span><small>Think & create</small></button>
+      </div><div class="webhub-note"><span>↗</span><div><b>使用 Windows 默认浏览器</b><small>网页登录、视频播放、扩展和下载由 Edge、Chrome 或你设置的默认浏览器处理。</small></div></div></div>`;
     }
     if (id === 'flappy') {
       return `<div class="flappy-shell">
@@ -870,34 +881,21 @@
       </div>`;
     }
     if (id === 'changelog') {
-      return `<div class="changelog-head">
-          <div class="changelog-badge">✦</div>
-          <div>
-            <h2>FHH OS Desktop 1.0.4 更新日志</h2>
-            <p>本次更新重点：新增 FHH Focus 专注计时器、桌面交互细节优化与版本信息统一。</p>
-          </div>
-        </div>
+      return `<div class="changelog-head"><div class="changelog-badge">✦</div><div><h2>FHH OS Desktop 1.0.5</h2><p>更专注、更清晰、更适合日常使用的一次升级。</p></div></div>
         <ul class="changelog-list">
-          <li><b>FHH Focus 专注计时器</b><span>新增 15、25、45 分钟专注时段，支持开始、暂停、继续、重置与完成提醒；关闭窗口时自动暂停。</span></li>
-          <li><b>交互与视觉细节</b><span>优化窗口阴影、焦点键盘轮廓和控件过渡，并尊重系统减少动态效果偏好。</span></li>
-          <li><b>Flappy 小鸟</b><span>新增内置 Canvas 小游戏：空格/点击起飞，自动记录最高分，支持 R 重开</span></li>
-          <li><b>FHH 专属徽标</b><span>Arch 尖拱轮廓内融合 F + H + H 几何字母组合，旋转轨道、呼吸光晕与鼠标 3D 倾斜；单击打开开始菜单，双击打开关于</span></li>
-          <li><b>任务栏 Dock 放大</b><span>保留 Windows 风格底部任务栏；鼠标划过图标时邻近图标联动放大、上浮并显示名称提示</span></li>
-          <li><b>桌面清理</b><span>移除杂乱欢迎内容，只保留桌面、FHH 徽标与桌面文件区</span></li>
-          <li><b>桌面右键新建</b><span>桌面空白右键可新建文件夹、新建 TXT 文档、整理桌面图标、切换主题/壁纸、锁屏</span></li>
-          <li><b>完善 Files</b><span>文件管理器接入虚拟文件系统：侧边栏、面包屑、新建文件夹/TXT、重命名、删除、双击 TXT 打开编辑器</span></li>
-          <li><b>回收站</b><span>删除项目先进入虚拟回收站，可还原、永久删除、清空回收站</span></li>
-          <li><b>窗口动画</b><span>窗口打开缩放淡入、最小化向任务栏缩小、最大化/还原平滑过渡、双击标题栏最大化</span></li>
-          <li><b>窗口贴靠</b><span>Ctrl + Alt + ←/→ 左右半屏，Ctrl + Alt + ↑ 最大化，Ctrl + Alt + ↓ 还原</span></li>
-          <li><b>窗口切换器</b><span>Ctrl + Alt + Tab 或 Alt + \` 打开任务切换卡片，Tab 循环，Enter 或松开 Alt 激活</span></li>
-          <li><b>终端联动文件系统</b><span>终端支持 ls、mkdir、touch、cat 操作桌面虚拟文件</span></li>
-          <li><b>设置增强</b><span>任务栏图标放大开关、FHH 徽标显示开关、壁纸预设/本地上传、浅色主题、重置本地数据</span></li>
-          <li><b>保留原有功能</b><span>开始菜单搜索、快速设置、锁屏、浏览器、计算器键盘输入、笔记自动保存、右键菜单</span></li>
+          <li><b>FHH Tasks</b><span>新增本地任务清单，支持添加、完成、删除与清理已完成任务。</span></li>
+          <li><b>FHH Focus</b><span>新增 25 分钟专注、50 分钟深度工作与 5 分钟休息计时，可暂停、继续并恢复计时进度。</span></li>
+          <li><b>更清爽的任务栏</b><span>减少常驻图标，只保留工作区、专注、笔记、浏览器和设置等高频入口。</span></li>
+          <li><b>重新设计开始菜单</b><span>加入产品介绍区域、应用说明与更清晰的应用网格，悬停和点击反馈更加细腻。</span></li>
+          <li><b>Flappy 更轻松</b><span>扩大障碍间隙、放慢速度并调整碰撞判定，让小游戏更适合短暂放松。</span></li>
+          <li><b>网站下载中心更新</b><span>不再宣传独立 Notes、Calc 和 Terminal 下载；集中介绍 FHH OS Desktop 内置的实用工作工具。</span></li>
+          <li><b>FHH Workspace</b><span>新增今日工作台，汇总任务、完成情况与笔记字数，并提供高频操作入口。</span></li>
+          <li><b>FHH Search</b><span>新增本地统一搜索，可查找任务、快速笔记与虚拟文件，不上传搜索内容。</span></li>
+          <li><b>FHH Control Center</b><span>集中管理主题、桌面徽标、任务栏动态和窗口整理。</span></li>
+          <li><b>浏览器架构调整</b><span>移除不稳定的 Electron webview 内嵌网页，常用网站交给 Windows 默认浏览器打开。</span></li>
+          <li><b>任务栏精简</b><span>以 Workspace、Search、Tasks、Focus 和 Control Center 为核心入口，减少常驻图标。</span></li>
         </ul>
-        <div class="changelog-foot">
-          <span class="muted">Version 1.0.4 · FHHWindows</span>
-          <button class="small-button" id="markChangelogRead" type="button">知道了</button>
-        </div>`;
+        <div class="changelog-foot"><span class="muted">Version 1.0.5 · FHHWindows</span><button class="small-button" id="markChangelogRead" type="button">知道了</button></div>`;
     }
     if (id === 'settings') {
       return `<h2>个性化与适配</h2>
@@ -920,19 +918,19 @@
             <button class="small-button" id="wallpaperReset" type="button">重置壁纸</button>
           </div>
         </div>
-        <div class="settings-row"><div><b>更新日志</b><small>查看 FHH OS Desktop 1.0.4 新增功能与快捷键。</small></div><button class="small-button" id="settingsChangelog" type="button">查看更新日志</button></div>
+        <div class="settings-row"><div><b>更新日志</b><small>查看 FHH OS Desktop 1.0.5 新增功能与快捷键。</small></div><button class="small-button" id="settingsChangelog" type="button">查看更新日志</button></div>
         <div class="settings-row"><div><b>会话与数据</b><small>锁定桌面或重置本地虚拟文件系统、设置、壁纸和笔记。</small></div><div class="settings-actions"><button class="small-button" id="settingsLock" type="button">立即锁屏</button><button class="small-button danger" id="resetData" type="button">重置本地数据</button></div></div>
-        <div class="settings-row"><div><b>桌面信息</b><small>FHH OS Desktop · Version 1.0.4</small></div><span>● 就绪</span></div>
+        <div class="settings-row"><div><b>桌面信息</b><small>FHH OS Desktop · Version 1.0.5</small></div><span>● 就绪</span></div>
         <div class="settings-row"><div><b>数据存储</b><small>笔记、虚拟文件、壁纸与偏好保存在本地应用存储中。</small></div><span>Local</span></div>`;
     }
     if (id === 'about') {
       return `<div class="about-mark">F</div>
         <h2>FHH OS Desktop</h2>
-        <p>由 FHHWindows 打造的统合桌面工作区。包含文件管理器、笔记、计算器、终端、浏览器、Flappy 小游戏、文本编辑器与设置。</p>
-        <div class="settings-row"><span>版本</span><b>1.0.4</b></div>
+        <p>由 FHHWindows 打造的专注型桌面工作区。包含工作总览、本地统一搜索、任务规划、专注计时、快速笔记、虚拟文件工作区与集中设置。</p>
+        <div class="settings-row"><span>版本</span><b>1.0.5</b></div>
         <div class="settings-row"><span>运行时</span><b>Electron desktop app</b></div>
         <div class="settings-row"><span>环境</span><b>${esc(window.fhhDesktop?.platform || 'desktop')}</b></div>
-        <div class="settings-row"><span>更新日志</span><button class="small-button" id="aboutChangelog" type="button">查看 1.0.4</button></div>
+        <div class="settings-row"><span>更新日志</span><button class="small-button" id="aboutChangelog" type="button">查看 1.0.5</button></div>
         <p class="muted">这是一个运行在 Windows 上的桌面环境应用程序，不是 Windows 的替代品，也不是可启动操作系统。</p>`;
     }
     return '';
@@ -952,7 +950,7 @@
     }
 
     const win = document.createElement('section');
-    win.className = 'app-window' + (['files','settings','changelog','browser','fileeditor','flappy'].includes(id) ? ' wide' : '') + (id === 'browser' ? ' browser-window' : '');
+    win.className = 'app-window' + (['workspace','search','control','files','settings','changelog','browser','fileeditor','flappy','tasks','focus'].includes(id) ? ' wide' : '') + (id === 'browser' ? ' browser-window' : '');
     win.classList.add('window-enter');
     win.addEventListener('animationend', () => win.classList.remove('window-enter'), { once: true });
     win.style.zIndex = String(++zIndex);
@@ -1005,11 +1003,15 @@
       toggleMaximize(id);
     });
 
+    if (id === 'workspace') initWorkspace(win);
+    if (id === 'search') initUnifiedSearch(win);
+    if (id === 'control') initControlCenter(win);
+    if (id === 'tasks') initTasks(win);
+    if (id === 'focus') initFocus(win);
     if (id === 'notes') initNotes(win);
     if (id === 'calc') initCalc(win);
-    if (id === 'focus') initFocus(win);
     if (id === 'terminal') initTerminal(win);
-    if (id === 'browser') initBrowser(win);
+    if (id === 'browser') initWebShortcuts(win);
     if (id === 'flappy') initFlappy(win);
     if (id === 'files') initFiles(win);
     if (id === 'fileeditor') initFileEditor(win);
@@ -1026,75 +1028,104 @@
     activateWindow(id);
   }
 
-  /* ---------- focus timer ---------- */
-  function renderFocusTimer(win) {
-    const time = $('#focusTime', win);
-    const state = $('#focusState', win);
-    const ring = $('#focusRing', win);
-    const start = $('#focusStart', win);
-    if (!time || !state || !ring || !start) return;
-    const minutes = Math.floor(focusTimer.remaining / 60);
-    const seconds = focusTimer.remaining % 60;
-    time.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    const total = Math.max(1, Number(win.dataset.focusTotal || 25 * 60));
-    const progress = Math.max(0, Math.min(1, 1 - focusTimer.remaining / total));
-    ring.style.setProperty('--focus-progress', `${progress * 360}deg`);
-    state.textContent = focusTimer.running ? '专注进行中' : (focusTimer.remaining === 0 ? '本轮已完成' : '准备开始');
-    start.textContent = focusTimer.running ? '暂停' : (focusTimer.remaining === 0 ? '再来一轮' : '开始专注');
+  /* ---------- app init ---------- */
+  function readTasksForSearch() {
+    try { const data = JSON.parse(localStorage.getItem('fhh-os-tasks-v1') || '[]'); return Array.isArray(data) ? data.filter(x => x && typeof x.text === 'string') : []; } catch (_) { return []; }
   }
-
-  function pauseFocusTimer() {
-    if (focusTimer.running && focusTimer.endsAt) {
-      focusTimer.remaining = Math.max(0, Math.ceil((focusTimer.endsAt - Date.now()) / 1000));
+  function collectVfsFiles(node, pathParts = []) {
+    if (!node || typeof node !== 'object') return [];
+    const here = [...pathParts, node.name || ''];
+    const out = [];
+    if (node.type === 'file') out.push({ id: node.id, name: node.name || '未命名文件', path: here.filter(Boolean).join(' / '), content: typeof node.content === 'string' ? node.content : '' });
+    if (Array.isArray(node.children)) node.children.forEach(child => out.push(...collectVfsFiles(child, here)));
+    return out;
+  }
+  function initWorkspace(win) {
+    const date = $('#workspaceDate', win), stats = $('#workspaceStats', win);
+    if (date) date.textContent = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'full' }).format(new Date()).toUpperCase();
+    if (stats) {
+      const tasks = readTasksForSearch(), done = tasks.filter(t => t.done).length;
+      let notes = ''; try { notes = localStorage.getItem('fhh-os-notes') || ''; } catch (_) {}
+      stats.innerHTML = `<div><small>待完成</small><b>${tasks.length - done}</b></div><div><small>已完成</small><b>${done}</b></div><div><small>笔记字数</small><b>${notes.length.toLocaleString('zh-CN')}</b></div>`;
     }
-    focusTimer.running = false;
-    focusTimer.endsAt = 0;
-    if (focusTimer.interval) clearInterval(focusTimer.interval);
-    focusTimer.interval = null;
+    $$('.workspace-actions [data-workspace-open]', win).forEach(btn => btn.addEventListener('click', () => openApp(btn.dataset.workspaceOpen)));
+  }
+  function initUnifiedSearch(win) {
+    const input = $('#unifiedSearchInput', win), results = $('#unifiedSearchResults', win);
+    if (!input || !results) return;
+    const render = () => {
+      const q = input.value.trim().toLocaleLowerCase();
+      if (!q) { results.innerHTML = '<div class="search-empty"><b>开始输入关键词</b><small>结果只来自本地保存的数据，不会发送到网络。</small></div>'; return; }
+      const hits = [];
+      readTasksForSearch().forEach(task => { if (task.text.toLocaleLowerCase().includes(q)) hits.push({ type:'任务', title:task.text, detail:task.done ? '已完成' : '待完成', app:'tasks' }); });
+      let notes = ''; try { notes = localStorage.getItem('fhh-os-notes') || ''; } catch (_) {}
+      if (notes.toLocaleLowerCase().includes(q)) { const at = notes.toLocaleLowerCase().indexOf(q); hits.push({ type:'快速笔记', title:'个人笔记', detail:notes.slice(Math.max(0,at-35), Math.min(notes.length,at+100)).replace(/\s+/g,' '), app:'notes' }); }
+      collectVfsFiles(vfs).forEach(file => { if ((file.name+' '+file.path+' '+file.content).toLocaleLowerCase().includes(q)) hits.push({ type:'文件', title:file.name, detail:file.path, app:'files' }); });
+      if (!hits.length) { results.innerHTML = '<div class="search-empty"><b>没有找到匹配内容</b><small>试试更短的关键词，或检查内容是否已保存在 FHH OS。</small></div>'; return; }
+      results.innerHTML = `<div class="search-result-count">找到 ${hits.length} 条结果</div>` + hits.slice(0,50).map((hit,i) => `<button class="search-result" type="button" data-search-open="${esc(hit.app)}"><span class="search-result-type">${esc(hit.type)}</span><span class="search-result-copy"><b>${esc(hit.title)}</b><small>${esc(hit.detail)}</small></span><span>↗</span></button>`).join('');
+      $$('.search-result', results).forEach(btn => btn.addEventListener('click', () => openApp(btn.dataset.searchOpen)));
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('.search-result', results); if (first) first.click(); } });
+    input.focus();
+  }
+  function initControlCenter(win) {
+    const theme = $('#controlThemeSwitch', win), emblem = $('#controlEmblemSwitch', win), dock = $('#controlDockSwitch', win);
+    if (theme) { theme.checked = document.documentElement.classList.contains('light-mode'); theme.addEventListener('change', () => applyTheme(theme.checked)); }
+    if (emblem) { emblem.checked = !!settings.showEmblem; emblem.addEventListener('change', () => { settings.showEmblem = emblem.checked; saveSettings(); applySettings(); }); }
+    if (dock) { dock.checked = !!settings.dockMagnify; dock.addEventListener('change', () => { settings.dockMagnify = dock.checked; saveSettings(); applySettings(); }); }
+    $('#controlCascade', win)?.addEventListener('click', () => { cascadeWindows(); toast('窗口已重新整理'); });
+    $$('[data-control-open]', win).forEach(btn => btn.addEventListener('click', () => openApp(btn.dataset.controlOpen)));
+  }
+  function initWebShortcuts(win) {
+    $$('[data-external-url]', win).forEach(btn => btn.addEventListener('click', async () => {
+      const url = btn.dataset.externalUrl;
+      try {
+        if (window.fhhDesktop?.openExternal) await window.fhhDesktop.openExternal(url);
+        else toast('请在桌面应用中使用此功能');
+      } catch (_) { toast('无法打开链接，请检查 Windows 默认浏览器设置'); }
+    }));
+  }
+  function initTasks(win) {
+    const form = $('#taskForm', win), input = $('#taskInput', win), list = $('#taskList', win), summary = $('#taskSummary', win);
+    if (!form || !input || !list || !summary) return;
+    const KEY = 'fhh-os-tasks-v1';
+    let tasks = [];
+    try { const parsed = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(parsed)) tasks = parsed.filter(x => x && typeof x.text === 'string').slice(0, 300); } catch (_) {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (_) { toast('本地存储空间不足，任务未能保存'); } };
+    const render = () => {
+      const done = tasks.filter(t => t.done).length;
+      summary.innerHTML = `<span><b>${tasks.length - done}</b> 项待完成</span><span>${done} / ${tasks.length} 已完成</span>`;
+      list.innerHTML = tasks.length ? tasks.map(t => `<div class="task-row ${t.done ? 'is-done' : ''}"><input type="checkbox" data-task-id="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="完成任务"><span>${esc(t.text)}</span><button type="button" data-remove-task="${esc(t.id)}" aria-label="删除任务">×</button></div>`).join('') : '<div class="task-empty"><span>✧</span><b>清单还是空的</b><small>写下今天最重要的一件事，开始行动吧。</small></div>';
+    };
+    form.addEventListener('submit', e => { e.preventDefault(); const text = input.value.trim(); if (!text) { input.focus(); return; } if (tasks.length >= 300) { toast('任务数量已达到上限'); return; } tasks.unshift({ id: uid(), text, done: false, createdAt: Date.now() }); save(); render(); input.value = ''; input.focus(); });
+    list.addEventListener('change', e => { const box = e.target.closest('[data-task-id]'); if (!box) return; const item = tasks.find(t => t.id === box.dataset.taskId); if (item) { item.done = box.checked; save(); render(); } });
+    list.addEventListener('click', e => { const btn = e.target.closest('[data-remove-task]'); if (!btn) return; tasks = tasks.filter(t => t.id !== btn.dataset.removeTask); save(); render(); });
+    $('#clearCompletedTasks', win)?.addEventListener('click', () => { tasks = tasks.filter(t => !t.done); save(); render(); });
+    render();
   }
 
   function initFocus(win) {
-    const start = $('#focusStart', win);
-    const reset = $('#focusReset', win);
-    const presets = $$('[data-focus-minutes]', win);
-    const setPreset = minutes => {
-      pauseFocusTimer();
-      focusTimer.remaining = minutes * 60;
-      win.dataset.focusTotal = String(minutes * 60);
-      presets.forEach(button => button.classList.toggle('active', Number(button.dataset.focusMinutes) === minutes));
-      renderFocusTimer(win);
-    };
-    presets.forEach(button => button.addEventListener('click', () => setPreset(Number(button.dataset.focusMinutes))));
-    start.addEventListener('click', () => {
-      if (focusTimer.running) {
-        pauseFocusTimer();
-        toast('专注计时已暂停');
-      } else {
-        if (focusTimer.remaining <= 0) setPreset(Number(win.dataset.focusTotal ? win.dataset.focusTotal / 60 : 25));
-        focusTimer.running = true;
-        focusTimer.endsAt = Date.now() + focusTimer.remaining * 1000;
-        focusTimer.interval = setInterval(() => {
-          focusTimer.remaining = Math.max(0, Math.ceil((focusTimer.endsAt - Date.now()) / 1000));
-          renderFocusTimer(win);
-          if (focusTimer.remaining <= 0) {
-            pauseFocusTimer();
-            renderFocusTimer(win);
-            toast('专注完成！休息一下吧。');
-          }
-        }, 250);
-        toast('专注计时已开始');
-      }
-      renderFocusTimer(win);
-    });
-    reset.addEventListener('click', () => {
-      setPreset(Number(win.dataset.focusTotal ? win.dataset.focusTotal / 60 : 25));
-      toast('专注计时已重置');
-    });
-    win.dataset.focusTotal = '1500';
-    renderFocusTimer(win);
+    const timeEl = $('#focusTime', win), stateEl = $('#focusState', win), ring = $('#focusRing', win), startBtn = $('#focusStart', win), resetBtn = $('#focusReset', win);
+    if (!timeEl || !stateEl || !ring || !startBtn || !resetBtn) return;
+    const KEY = 'fhh-os-focus-v1';
+    let duration = 25 * 60, remaining = duration, deadline = 0, running = false, timer = null;
+    try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && Number.isFinite(saved.duration) && Number.isFinite(saved.remaining)) { duration = Math.max(60, Math.min(3600, saved.duration)); remaining = Math.max(0, Math.min(duration, saved.remaining)); deadline = Number(saved.deadline) || 0; running = !!saved.running && deadline > Date.now(); if (saved.running && deadline <= Date.now()) remaining = 0; else if (running) remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); } } catch (_) {}
+    const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ duration, remaining, deadline, running })); } catch (_) {} };
+    const render = () => { const m = Math.floor(remaining / 60), sec = remaining % 60; timeEl.textContent = `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; ring.style.setProperty('--progress', String(duration ? (duration - remaining) / duration : 0)); stateEl.textContent = running ? 'STAY WITH THE TASK' : remaining === 0 ? 'SESSION COMPLETE' : 'READY WHEN YOU ARE'; startBtn.textContent = running ? '暂停计时' : remaining === 0 ? '再来一轮' : '开始专注'; };
+    const stopTicker = () => { if (timer) clearInterval(timer); timer = null; };
+    const tick = () => { remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); if (remaining <= 0) { running = false; remaining = 0; stopTicker(); toast('专注时间完成，做得好！'); pushNotification('FHH Focus · 专注时间完成'); } persist(); render(); };
+    const startTicker = () => { stopTicker(); timer = setInterval(tick, 250); };
+    const setPreset = minutes => { running = false; stopTicker(); duration = minutes * 60; remaining = duration; deadline = 0; persist(); render(); $$('.focus-presets button', win).forEach(b => b.classList.toggle('active', Number(b.dataset.minutes) === minutes)); };
+    $$('.focus-presets button', win).forEach(b => b.addEventListener('click', () => { if (running) { toast('请先暂停当前计时'); return; } setPreset(Number(b.dataset.minutes)); }));
+    startBtn.addEventListener('click', () => { if (running) { remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); running = false; deadline = 0; stopTicker(); persist(); render(); return; } if (remaining <= 0) remaining = duration; running = true; deadline = Date.now() + remaining * 1000; persist(); render(); startTicker(); });
+    resetBtn.addEventListener('click', () => { running = false; stopTicker(); remaining = duration; deadline = 0; persist(); render(); });
+    $$('.focus-presets button', win).forEach(b => b.classList.toggle('active', Number(b.dataset.minutes) === Math.round(duration / 60)));
+    if (running) startTicker(); render();
+    const onClose = () => { if (running) { remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); persist(); } stopTicker(); };
+    win.addEventListener('fhh-close', onClose, { once: true });
   }
 
-  /* ---------- app init ---------- */
   function initNotes(win) {
     const editor = $('#notesEditor', win);
     const status = $('#noteStatus', win);
@@ -1209,12 +1240,12 @@
           '可用命令：',
           '  help              显示命令列表',
           '  about             关于终端',
-          '  changelog         打开 1.0.4 更新日志',
+          '  changelog         打开 1.0.5 更新日志',
           '  ls                列出桌面虚拟文件',
           '  mkdir NAME        在桌面新建文件夹',
           '  touch NAME        在桌面新建 TXT 文件',
           '  cat NAME          查看桌面 TXT 文件内容',
-          '  open APP          打开应用：files/notes/calc/focus/terminal/browser/flappy/settings/changelog/about',
+          '  open APP          打开应用：tasks/focus/files/notes/browser/flappy/settings/about',
           '  theme light|dark  切换主题',
           '  date              当前日期时间',
           '  whoami            当前用户',
@@ -1226,12 +1257,12 @@
           '  clear             清空输出',
           '  exit              关闭终端'
         ],
-        about: () => ['FHH Terminal 1.0.4', '安全命令模拟器；支持虚拟文件系统。'],
+        about: () => ['FHH Terminal · simulated', '安全命令模拟器；支持虚拟文件系统。'],
         changelog: () => { openApp('changelog'); return ['正在打开更新日志...']; },
         date: () => [new Date().toString()],
         whoami: () => ['guest — 本地 FHH OS 会话'],
         status: () => ['Desktop ........ 就绪', 'Workspace ...... 本地', 'System access .. 受限'],
-        version: () => ['FHH OS Desktop 1.0.4'],
+        version: () => ['FHH OS Desktop 1.0.5'],
         history: () => history.map((c, i) => `${String(i + 1).padStart(2, ' ')}  ${c}`),
         ls: () => desktopChildren.length
           ? desktopChildren.map(n => `${n.type === 'folder' ? '[DIR] ' : '[FILE]'} ${n.name}`)
@@ -1262,7 +1293,7 @@
         open: () => {
           const app = arg.toLowerCase();
           if (names[app]) { openApp(app); return [`正在打开：${names[app]}`]; }
-          return [`未知应用：${arg || '(空)'}。可选：files, notes, calc, terminal, browser, flappy, settings, about, changelog`];
+          return [`未知应用：${arg || '(空)'}。可选：workspace, search, tasks, focus, files, notes, browser, flappy, settings, about`];
         },
         theme: () => {
           const t = arg.toLowerCase();
@@ -1282,46 +1313,6 @@
       input.value = '';
       if (cmd !== 'exit') input.focus();
     });
-  }
-
-  function normalizeBrowserUrl(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return 'https://www.bing.com';
-    if (/^https?:\/\//i.test(s)) return s;
-    if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return 'https://' + s;
-    return 'https://www.bing.com/search?q=' + encodeURIComponent(s);
-  }
-
-  function initBrowser(win) {
-    const view = $('#browserView', win);
-    const urlInput = $('#browserUrl', win);
-    const status = $('#browserStatus', win);
-    if (!view || !urlInput) return;
-    const setStatus = text => { if (status) status.textContent = text; };
-    const go = target => {
-      const url = normalizeBrowserUrl(target);
-      setStatus('加载中…');
-      view.src = url;
-    };
-    $('#browserGo', win)?.addEventListener('click', () => go(urlInput.value));
-    urlInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); go(urlInput.value); }
-    });
-    $('#browserBack', win)?.addEventListener('click', () => {
-      if (typeof view.canGoBack === 'function' && view.canGoBack()) view.goBack();
-    });
-    $('#browserForward', win)?.addEventListener('click', () => {
-      if (typeof view.canGoForward === 'function' && view.canGoForward()) view.goForward();
-    });
-    $('#browserReload', win)?.addEventListener('click', () => view.reload());
-    $('#browserHome', win)?.addEventListener('click', () => go('https://www.bing.com'));
-
-    view.addEventListener('did-start-loading', () => setStatus('加载中…'));
-    view.addEventListener('did-stop-loading', () => setStatus('完成'));
-    view.addEventListener('did-navigate', e => { urlInput.value = e.url || ''; setStatus(e.url || '已加载'); });
-    view.addEventListener('did-navigate-in-page', e => { urlInput.value = e.url || ''; });
-    view.addEventListener('did-fail-load', e => { if (e.errorCode !== -3) setStatus(`加载失败 (${e.errorCode})`); });
-    urlInput.value = view.src || 'https://www.bing.com';
   }
 
   function initFlappy(win) {
@@ -1346,12 +1337,12 @@
       score: 0,
       birdY: H * 0.42,
       birdV: 0,
-      gravity: 0.42,
-      jump: -7.6,
+      gravity: 0.30,
+      jump: -6.9,
       pipes: [],
       spawnTimer: 0,
-      spawnGap: 92,
-      speed: 2.35,
+      spawnGap: 142,
+      speed: 1.85,
       raf: 0,
       last: 0,
       deadAt: 0
@@ -1400,7 +1391,7 @@
     }
 
     function spawnPipe() {
-      const margin = 70;
+      const margin = 54;
       const gap = state.spawnGap;
       const top = margin + Math.random() * (H - gap - margin * 2);
       state.pipes.push({ x: W + 30, top, gap, passed: false });
@@ -1415,7 +1406,7 @@
       if (state.birdY > H - 26) { gameOver(); return; }
 
       state.spawnTimer += state.speed * k;
-      if (state.spawnTimer >= 150) {
+      if (state.spawnTimer >= 188) {
         state.spawnTimer = 0;
         spawnPipe();
       }
@@ -1431,9 +1422,9 @@
         if (p.x + 42 < 0) state.pipes.splice(i, 1);
       }
 
-      const bx = 92, bw = 28, bh = 22;
+      const bx = 92, bw = 23, bh = 18;
       for (const p of state.pipes) {
-        const px = p.x, pw = 42;
+        const px = p.x + 5, pw = 32;
         if (bx + bw > px && bx < px + pw) {
           if (state.birdY - bh / 2 < p.top || state.birdY + bh / 2 > p.top + p.gap) {
             gameOver();
@@ -1860,10 +1851,10 @@
     $('#resetData', win)?.addEventListener('click', () => {
       showConfirmDialog({
         title: '重置本地数据',
-        desc: '将清空笔记、虚拟文件、回收站、壁纸、主题与设置，并恢复默认状态。',
+        desc: '将清空任务、专注计时、笔记、虚拟文件、回收站、壁纸、主题与设置，并恢复默认状态。',
         onConfirm: () => {
           try {
-            ['fhh-os-notes', 'fhh-os-theme', CHANGELOG_KEY, WALLPAPER_KEY, VFS_KEY, SETTINGS_KEY]
+            ['fhh-os-notes', 'fhh-os-theme', 'fhh-os-tasks-v1', 'fhh-os-focus-v1', CHANGELOG_KEY, WALLPAPER_KEY, VFS_KEY, SETTINGS_KEY]
               .forEach(k => localStorage.removeItem(k));
           } catch (_) {}
           settings = { dockMagnify: true, showEmblem: true };
@@ -2111,7 +2102,6 @@
       { label:'整理桌面图标', icon:'▦', action: sortDesktopItems },
       { divider:true },
       { label:'打开文件管理器', icon:'▧', action:() => { filesState.folderId = 'desktop'; openApp('files'); } },
-      { label:'打开终端', icon:'⌘', shortcut:'Ctrl+Alt+T', action:() => openApp('terminal') },
       { divider:true },
       { label:'显示桌面', icon:'▢', shortcut:'Ctrl+Shift+D', action: toggleShowDesktop },
       { label:'层叠窗口', icon:'❐', action: cascadeWindows },
@@ -2119,7 +2109,7 @@
       { divider:true },
       { label: light ? '切换到深色主题' : '切换到浅色主题', icon:'◐', action:() => applyTheme(!light) },
       { label:'更换壁纸 / 打开设置', icon:'▣', action:() => openApp('settings') },
-      { label:'更新日志 1.0.4', icon:'✦', action:() => openApp('changelog') },
+      { label:'更新日志 1.0.5', icon:'✦', action:() => openApp('changelog') },
       { label:'关于 FHH OS', icon:'F', action:() => openApp('about') },
       { divider:true },
       { label:'锁定会话', icon:'⚿', action: lockSession },
@@ -2221,7 +2211,6 @@
     return [
       { label:'层叠窗口', icon:'❐', action: cascadeWindows },
       { label:'显示桌面', icon:'▢', action: toggleShowDesktop },
-      { label:'打开终端', icon:'⌘', action:() => openApp('terminal') },
       { divider:true },
       { label:'锁定会话', icon:'⚿', action: lockSession }
     ];
@@ -2438,7 +2427,7 @@
       if (emblem) {
         showContextMenu(e.clientX, e.clientY, [
           { label:'打开开始菜单', icon:'F', action: openStartMenu },
-          { label:'更新日志 1.0.4', icon:'✦', action:() => openApp('changelog') },
+          { label:'更新日志 1.0.5', icon:'✦', action:() => openApp('changelog') },
           { label:'设置', icon:'⚙', action:() => openApp('settings') },
           { label:'关于 FHH OS', icon:'F', action:() => openApp('about') },
           { divider:true },
@@ -2528,18 +2517,17 @@
         if (menu?.classList.contains('open')) closeStartMenu();
       }
 
-      if (isTypingTarget(e.target)) return;
-
       const key = (e.key || '').toLowerCase();
+      if (e.ctrlKey && !e.altKey && !e.shiftKey && key === 'k') { e.preventDefault(); openApp('search'); return; }
+      if (e.ctrlKey && e.altKey && key === 'w') { e.preventDefault(); openApp('workspace'); return; }
+      if (e.ctrlKey && e.altKey && e.shiftKey && key === 'c') { e.preventDefault(); openApp('control'); return; }
+      if (isTypingTarget(e.target)) return;
       if (e.ctrlKey && e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); if (activeWindowId) snapWindow(activeWindowId, 'left'); return; }
       if (e.ctrlKey && e.altKey && e.key === 'ArrowRight') { e.preventDefault(); if (activeWindowId) snapWindow(activeWindowId, 'right'); return; }
       if (e.ctrlKey && e.altKey && e.key === 'ArrowUp') { e.preventDefault(); if (activeWindowId) snapWindow(activeWindowId, 'max'); return; }
       if (e.ctrlKey && e.altKey && e.key === 'ArrowDown') { e.preventDefault(); if (activeWindowId) snapWindow(activeWindowId, 'restore'); return; }
 
-      if (e.ctrlKey && e.altKey && key === 't') { e.preventDefault(); openApp('terminal'); return; }
       if (e.ctrlKey && e.altKey && key === 'n') { e.preventDefault(); openApp('notes'); return; }
-      if (e.ctrlKey && e.altKey && key === 'c') { e.preventDefault(); openApp('calc'); return; }
-      if (e.ctrlKey && e.altKey && key === 'p') { e.preventDefault(); openApp('focus'); return; }
       if (e.ctrlKey && e.altKey && key === 'f') { e.preventDefault(); openApp('files'); return; }
       if (e.ctrlKey && e.altKey && key === 'b') { e.preventDefault(); openApp('browser'); return; }
 
@@ -2600,17 +2588,11 @@
   renderDesktopItems();
 
   const buildVersion = $('#buildVersion');
-  if (buildVersion) buildVersion.textContent = window.fhhDesktop?.version || '1.0.4';
+  if (buildVersion) buildVersion.textContent = window.fhhDesktop?.version || '1.0.5';
 
   updateClock();
   setInterval(updateClock, 30000);
   renderQuickPanel();
 
-  try {
-    if (!localStorage.getItem(CHANGELOG_KEY)) {
-      setTimeout(() => {
-        if (!openWindows.size && !isLocked() && !modalState) openApp('changelog');
-      }, 500);
-    }
-  } catch (_) {}
+
 })();

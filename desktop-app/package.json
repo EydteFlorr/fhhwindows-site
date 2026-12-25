@@ -1,7 +1,7 @@
 {
   "name": "fhh-os-desktop",
-  "version": "1.0.4",
-  "description": "FHH OS Desktop 1.0.4 — a focused desktop workspace by FHHWindows",
+  "version": "1.0.5",
+  "description": "FHH OS Desktop — a focused productivity workspace by FHHWindows",
   "main": "src/main.js",
   "author": "FHHWindows",
   "license": "UNLICENSED",
@@ -9,10 +9,11 @@
     "start": "electron .",
     "dist:win": "electron-builder --win nsis portable",
     "dist:installer": "electron-builder --win nsis",
-    "dist:portable": "electron-builder --win portable"
+    "dist:portable": "electron-builder --win portable",
+    "pack:win": "electron-builder --win dir"
   },
   "devDependencies": {
-    "electron": "^34.3.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.0.12"
   },
   "build": {
@@ -43,5 +44,8 @@
     "portable": {
       "artifactName": "FHH-OS-Desktop-${version}-Portable.${ext}"
     }
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

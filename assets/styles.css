@@ -1675,3 +1675,24 @@ h1,h2,h3,p {
   border-color: var(--accent);
   text-shadow: 0 0 20px rgba(185, 228, 106, .25);
 }
+
+/* FHHWindows 1.0.5 — product clarity and restrained interaction */
+.included-suite { display:grid;grid-template-columns:.78fr 1.22fr;gap:34px;margin-top:16px;padding:28px;border:1px solid var(--line);background:linear-gradient(115deg,#111c29,#101823); }
+.included-heading { display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px; }
+.included-heading>span { color:var(--accent);font:9px var(--mono);letter-spacing:.16em; }
+.included-heading>b { max-width:280px;font:650 22px/1.2 var(--display);letter-spacing:-.04em; }
+.included-heading>p { max-width:330px;margin:0;color:#8999a5;font-size:11px;line-height:1.8; }
+.included-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px; }
+.included-grid article { display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:145px;padding:18px 15px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);transition:transform .22s,border-color .22s,background .22s; }
+.included-grid article:hover { transform:translateY(-4px);border-color:#b9e46a55;background:rgba(188,232,117,.055); }
+.included-icon { width:34px;height:34px;display:grid;place-items:center;border:1px solid #b9e46a44;border-radius:10px;background:#b9e46a12;color:var(--accent);font-size:18px; }
+.included-grid b { font:600 12px var(--display); }
+.included-grid small { color:#8e9ca8;font-size:10px;line-height:1.7; }
+.product-card,.download-feature,.included-suite { transform:translateZ(0); }
+.product-card { transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease; }
+.product-card:hover { transform:translateY(-5px);box-shadow:0 18px 50px rgba(0,0,0,.20); }
+@media(max-width:900px) { .included-suite{grid-template-columns:1fr}.included-grid{grid-template-columns:repeat(3,1fr)} }
+@media(max-width:620px) { .included-suite{padding:20px}.included-grid{grid-template-columns:1fr}.included-grid article{min-height:0}.included-heading>b{font-size:20px} }
+@media(prefers-reduced-motion:reduce) { .product-card,.included-grid article{transition:none!important} }
+
+.fhh-reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease var(--reveal-delay,0ms),transform .65s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms)}.fhh-reveal.is-visible{opacity:1;transform:translateY(0)}@media(prefers-reduced-motion:reduce){.fhh-reveal{opacity:1;transform:none;transition:none}}

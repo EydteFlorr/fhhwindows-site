@@ -1,30 +1,15 @@
-# FHHWindows Deployment Checklist
+# FHHWindows 1.0.5 Deployment Checklist
 
-## Website
-- [ ] `index.html` loads `assets/styles.css` and `assets/app.js`.
-- [ ] Desktop and mobile layouts render correctly.
-- [ ] English/Chinese language switch works.
-- [ ] Navigation and FHH Lab demos work.
-- [ ] Download links open the official GitHub Releases assets.
-- [ ] Contact email is correct and monitored.
-
-## FHH OS Desktop 1.0.4
-- [ ] `npm install` completes in `desktop-app`.
-- [ ] `npm start` launches the desktop window.
-- [ ] Start menu and taskbar launch each app.
-- [ ] Notes save and reload locally.
-- [ ] Calculator mouse and keyboard input work.
-- [ ] Focus timer starts, pauses, resets and completes.
-- [ ] Terminal only runs its documented simulated commands.
-- [ ] Virtual files can be created, renamed, moved to trash and restored.
-- [ ] Browser panel opens and navigates to trusted HTTPS sites.
-- [ ] Theme, wallpaper and lock screen work.
-- [ ] Existing local data remains intact after upgrading.
-
-## Release
-- [ ] Package version is `1.0.4`.
-- [ ] Tag `v1.0.4` does not already exist.
-- [ ] GitHub Actions workflow succeeds.
-- [ ] Both EXE assets appear in the GitHub Release.
-- [ ] Installer and portable build are tested on Windows.
-- [ ] Website download links are tested after publication.
+- [ ] Back up the existing project folder.
+- [ ] Keep the existing `.git` directory when replacing project files.
+- [ ] Confirm Node.js LTS and npm are available in PowerShell.
+- [ ] Run `npm install` in `desktop-app`.
+- [ ] Run `npm start` and verify Workspace, Search, Tasks, Focus and Control Center.
+- [ ] Verify Search finds task text, quick-note text and virtual files.
+- [ ] Verify web shortcuts open the Windows default browser.
+- [ ] Verify no embedded browser/webview is present.
+- [ ] Test light/dark mode and taskbar preferences.
+- [ ] Run `npm run dist:win` on Windows and install/test both EXE artifacts.
+- [ ] Push source to `main`.
+- [ ] Push tag `v1.0.5` only after local and release checks pass.
+- [ ] Verify the GitHub Release assets and download links.

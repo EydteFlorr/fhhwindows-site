@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-src https: http:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-src 'none';">
 <title>FHH OS Desktop</title>
 <link rel="stylesheet" href="desktop.css">
 </head>
@@ -55,10 +55,10 @@
         <circle cx="130" cy="46" r="3.6" fill="#0b1119" stroke="#bce875" stroke-width="1.6"/>
       </svg>
     </div>
-    <div class="emblem-label"><b>FHH</b><span>OS DESKTOP · 1.0.4</span></div>
+    <div class="emblem-label"><b>FHH</b><span>OS DESKTOP · 1.0.5</span></div>
   </div>
 
-  <div class="desktop-watermark">FHH OS · 1.0.4</div>
+  <div class="desktop-watermark">FHH OS · 1.0.5</div>
 
   <div class="window-layer" id="windowLayer"></div>
 
@@ -66,28 +66,27 @@
     <div class="start-panel">
       <div class="start-heading">
         <div class="brand-icon">F</div>
-        <div><b>FHH OS</b><small>开始菜单 · 所有应用</small></div>
+        <div><b>FHH OS</b><small>YOUR WORKSPACE · 1.0.5</small></div>
       </div>
       <div class="start-search" id="startSearchBox">
         <span class="start-search-icon">⌕</span>
         <input id="startSearch" type="text" placeholder="搜索应用，回车打开..." autocomplete="off" aria-label="Search apps">
       </div>
-      <div class="start-label">PINNED APPLICATIONS</div>
+      <div class="start-welcome"><span class="start-welcome-kicker">A CALMER WAY TO GET THINGS DONE</span><b>Make space for what matters.</b><small>Tools for planning, focus and everyday work.</small></div>
+      <div class="start-label">YOUR APPS</div>
       <div class="start-apps" id="startApps">
-        <button data-app="files"><span class="launch-icon icon-files">▧</span><span class="launch-name">文件管理器</span></button>
-        <button data-app="notes"><span class="launch-icon icon-notes">▤</span><span class="launch-name">FHH 笔记</span></button>
-        <button data-app="calc"><span class="launch-icon icon-calc">＋</span><span class="launch-name">计算器</span></button>
-        <button data-app="focus"><span class="launch-icon icon-focus">◷</span><span class="launch-name">专注计时器</span></button>
-        <button data-app="terminal"><span class="launch-icon icon-terminal">⌘</span><span class="launch-name">终端</span></button>
-        <button data-app="browser"><span class="launch-icon icon-browser">◎</span><span class="launch-name">浏览器</span></button>
-        <button data-app="flappy"><span class="launch-icon icon-game">▶</span><span class="launch-name">Flappy 小鸟</span></button>
-        <button data-app="settings"><span class="launch-icon icon-settings">⚙</span><span class="launch-name">设置</span></button>
-        <button data-app="changelog"><span class="launch-icon icon-changelog">✦</span><span class="launch-name">更新日志</span></button>
-        <button data-app="about"><span class="launch-icon icon-about">F</span><span class="launch-name">关于</span></button>
+        <button data-app="workspace"><span class="launch-icon icon-workspace">⌂</span><span class="launch-name">FHH Workspace</span><small class="launch-desc">今日工作总览</small></button>
+        <button data-app="search"><span class="launch-icon icon-search">⌕</span><span class="launch-name">FHH Search</span><small class="launch-desc">搜索任务、笔记和文件</small></button>
+        <button data-app="tasks"><span class="launch-icon icon-tasks">✓</span><span class="launch-name">FHH Tasks</span><small class="launch-desc">任务与计划</small></button>
+        <button data-app="focus"><span class="launch-icon icon-focus">◷</span><span class="launch-name">FHH Focus</span><small class="launch-desc">专注计时</small></button>
+        <button data-app="files"><span class="launch-icon icon-files">▧</span><span class="launch-name">文件工作区</span><small class="launch-desc">整理项目文件</small></button>
+        <button data-app="notes"><span class="launch-icon icon-notes">▤</span><span class="launch-name">快速笔记</span><small class="launch-desc">记录想法</small></button>
+        <button data-app="control"><span class="launch-icon icon-control">◈</span><span class="launch-name">Control Center</span><small class="launch-desc">统一管理桌面设置</small></button>
+        <button data-app="browser"><span class="launch-icon icon-browser">↗</span><span class="launch-name">网页快捷入口</span><small class="launch-desc">交给默认浏览器打开</small></button>
       </div>
       <div class="start-no-result" id="startNoResult" hidden>没有匹配的应用</div>
       <div class="start-footer">
-        <span>FHHWindows · 1.0.4</span>
+        <span>FHHWindows · 1.0.5</span>
         <span class="start-footer-right">
           <span>LOCAL SESSION</span>
           <button class="start-lock-btn" id="lockButton" type="button" title="锁定会话">锁屏</button>
